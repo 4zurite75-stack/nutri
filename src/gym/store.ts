@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/db';
 import { getSettings } from '../state/settings';
-import { buildSession } from './program';
+import { buildSession, syncNames } from './program';
 import type { DayId, GymSession } from './types';
 import { uid } from '../lib/id';
 
@@ -23,12 +23,39 @@ const persist = (s: GymSession) => {
   chain = chain.then(() => db.gymSessions.put(s)).catch((e) => console.error('No se pudo guardar la sesión', e));
 };
 
+/** Ejercicios que se cambiaron por otro (id antiguo → id nuevo). */
+const REPLACED: Record<string, string> = { 'd2-prensa': 'd2-extcuad' };
+
+async function freshFor(s: GymSession): Promise<GymSession | null> {
+  if (!s.exercises.some((e) => REPLACED[e.exId])) return null;
+  const cfg = (await getSettings()).program;
+  if (!cfg) return null;
+  return buildSession(s.week, s.dayId, await db.gymSessions.toArray(), cfg, 'tmp');
+}
+
 export const useGym = create<GymState>((set, get) => ({
   session: null,
   loaded: false,
   expanded: false,
   load: async () => {
-    const s = await db.gymSessions.where('status').equals('active').first();
+    // Si se renombró algún ejercicio, se actualizan también las sesiones guardadas.
+    const all = await db.gymSessions.toArray();
+    const renamed = all.filter(syncNames);
+    if (renamed.length) await db.gymSessions.bulkPut(renamed);
+    const s = all.find((x) => x.status === 'active');
+    // Ejercicios sustituidos: si la sesión en curso aún no ha empezado ese ejercicio, se cambia por el nuevo.
+    if (s) {
+      const fresh = await freshFor(s);
+      let swapped = false;
+      s.exercises = s.exercises.map((e) => {
+        const to = REPLACED[e.exId];
+        const nu = to && fresh?.exercises.find((x) => x.exId === to);
+        if (!nu || e.sets.some((x) => x.done || x.skipped)) return e;
+        swapped = true;
+        return nu;
+      });
+      if (swapped) await db.gymSessions.put(s);
+    }
     set({ session: s ?? null, loaded: true });
   },
   start: async (week, day) => {

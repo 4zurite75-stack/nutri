@@ -4,6 +4,7 @@ import { NotebookPen } from 'lucide-react';
 import { db } from '../../db/db';
 import { useGym } from '../store';
 import { fmtDateShort } from '../../lib/format';
+import { exKey } from '../program';
 
 export interface PastNote {
   date: number;
@@ -11,24 +12,24 @@ export interface PastNote {
   note: string;
 }
 
-/** Notas de sesiones anteriores del mismo ejercicio (por nombre: así las laterales del lunes y del viernes comparten notas). */
-export function usePastNotes(name: string, currentId: string, limit = 3): PastNote[] {
+/** Notas de sesiones anteriores del mismo ejercicio (las laterales del lunes y del viernes comparten notas). */
+export function usePastNotes(exId: string, currentId: string, limit = 3): PastNote[] {
   return useLiveQuery(
     async () => {
       const all = await db.gymSessions.toArray();
       return all
         .filter((s) => s.id !== currentId && s.status === 'done')
-        .flatMap((s) => s.exercises.filter((e) => e.name === name && e.note?.trim()).map((e) => ({ date: s.startedAt, week: s.week, note: e.note!.trim() })))
+        .flatMap((s) => s.exercises.filter((e) => exKey(e.exId) === exKey(exId) && e.note?.trim()).map((e) => ({ date: s.startedAt, week: s.week, note: e.note!.trim() })))
         .sort((a, b) => b.date - a.date)
         .slice(0, limit);
     },
-    [name, currentId],
+    [exId, currentId],
     [],
   );
 }
 
-export function PastNotes({ name, currentId }: { name: string; currentId: string }) {
-  const notes = usePastNotes(name, currentId);
+export function PastNotes({ exId, currentId }: { exId: string; currentId: string }) {
+  const notes = usePastNotes(exId, currentId);
   if (!notes.length) return null;
   return (
     <div className="pnotes">

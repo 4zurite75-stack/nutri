@@ -1,5 +1,5 @@
 import type { GymExerciseLog, GymSession, GymSet, ProgramConfig } from './types';
-import { epley, weekInfo, WAVES } from './program';
+import { epley, exKey, weekInfo, WAVES } from './program';
 
 const SHORT = { acumulacion: 'acumulación', intensificacion: 'intensificación', realizacion: 'AMRAP', descarga: 'descarga', calibracion: 'calibración' } as const;
 /** «AMRAP · ola de 10s». */
@@ -39,7 +39,7 @@ export function lastTimeFor(sessions: GymSession[], cur: GymSession, ei: number,
   const prev = comparableSession(sessions, cur);
   if (!prev) return null;
   const e = cur.exercises[ei];
-  const pe = prev.exercises.find((x) => x.exId === e.exId) ?? prev.exercises.find((x) => x.name === e.name);
+  const pe = prev.exercises.find((x) => x.exId === e.exId) ?? prev.exercises.find((x) => exKey(x.exId) === exKey(e.exId));
   if (!pe) return null;
   const kind = e.sets[si].kind;
   const same = pe.sets.filter((x) => x.kind === kind);
@@ -65,6 +65,7 @@ export function setE1RM(e: GymExerciseLog, st: GymSet, cfg: ProgramConfig): numb
 }
 
 export interface PR {
+  key: string;
   name: string;
   value: number;
   weight: number;
@@ -74,7 +75,7 @@ export interface PR {
   week: number;
 }
 
-/** Mejor marca de cada ejercicio (por nombre) en las sesiones dadas. */
+/** Mejor marca de cada ejercicio (clave: exKey) en las sesiones dadas. */
 export function records(sessions: GymSession[], cfg: ProgramConfig, skipId?: string): Map<string, PR> {
   const best = new Map<string, PR>();
   for (const s of sessions) {
@@ -83,9 +84,10 @@ export function records(sessions: GymSession[], cfg: ProgramConfig, skipId?: str
       for (const st of e.sets) {
         const v = setE1RM(e, st, cfg);
         if (v == null) continue;
-        const cur = best.get(e.name);
+        const key = exKey(e.exId);
+        const cur = best.get(key);
         if (!cur || v > cur.value)
-          best.set(e.name, { name: e.name, value: v, weight: st.weight!, reps: st.reps!, bodyweight: !!e.bodyweight, date: st.doneAt ?? s.startedAt, week: s.week });
+          best.set(key, { key, name: e.name, value: v, weight: st.weight!, reps: st.reps!, bodyweight: !!e.bodyweight, date: st.doneAt ?? s.startedAt, week: s.week });
       }
   }
   return best;

@@ -52,8 +52,9 @@ export function GymProgress() {
   if (!cfg) return <Page title="Progreso" large><p className="muted" style={{ padding: 24 }}>Activa el programa en la pestaña Hoy.</p></Page>;
 
   const doneS = sessions.filter((x) => x.status === 'done').sort((a, b) => a.startedAt - b.startedAt);
-  const order = DAYS.flatMap((d) => d.exercises.map((e) => e.name));
-  const prList = [...records(doneS, cfg).values()].sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name));
+  const order = DAYS.flatMap((d) => d.exercises.map((e) => e.id));
+  const rank = (k: string) => (order.indexOf(k) + 1 || 999);
+  const prList = [...records(doneS, cfg).values()].sort((a, b) => rank(a.key) - rank(b.key));
   const feels = doneS.map((x) => x.feel).filter((f): f is NonNullable<typeof f> => !!f);
   const rm = oneRM(lift, sessions, cfg);
   const tms = trainingMaxes(lift, sessions, cfg);
@@ -146,7 +147,7 @@ export function GymProgress() {
       ) : (
         <div className="group">
           {prList.map((r) => (
-            <div key={r.name} className="group__row prrow">
+            <div key={r.key} className="group__row prrow">
               <Trophy size={16} className="prrow__icon" />
               <span className="prrow__text">
                 {r.name}

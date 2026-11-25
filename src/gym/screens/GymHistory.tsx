@@ -4,7 +4,7 @@ import { Page } from '../../ui/Page';
 import { Empty } from '../../ui/controls';
 import { db } from '../../db/db';
 import { useGymSessions } from '../store';
-import { DAY, weekInfo, fmtLoad } from '../program';
+import { DAY, LIFTS, weekInfo, fmtLoad } from '../program';
 import { fmtDateLong, fmtTime, relativeDay } from '../../lib/format';
 import { push, pop } from '../../nav/nav';
 import { useSettings } from '../../state/settings';
@@ -19,7 +19,7 @@ const prs = (s: GymSession) => s.exercises.filter((e) => e.sets.some((x) => x.pr
 const highlight = (s: GymSession) => {
   for (const e of s.exercises) {
     const a = e.sets.find((x) => x.kind === 'amrap' && x.done);
-    if (a) return `AMRAP ${e.name.split(' ')[0].toLowerCase()} ${a.reps} reps`;
+    if (a) return `AMRAP ${(LIFTS.find((l) => l.id === e.lift)?.short ?? e.name).toLowerCase()} ${a.reps} reps`;
     const t = e.sets.find((x) => x.kind === 'top' && x.done);
     if (t) return 'Calibración de 1RM';
   }

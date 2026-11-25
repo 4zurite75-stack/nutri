@@ -27,12 +27,12 @@ export const DAYS: DayDef[] = [
     short: 'Pierna',
     offset: 2,
     exercises: [
-      ex({ id: 'd2-sentadilla', name: 'Sentadilla trasera libre', kind: 'main', lift: 'sentadilla', sets: 4, repMin: 5, repMax: 8, rir: '1–2', restSec: 180, inc: 2, barbell: true, muscles: { cuadriceps: 1, gluteo: 0.5, erectores: 0.5 } }),
+      ex({ id: 'd2-sentadilla', name: 'Patrón de sentadilla', kind: 'main', lift: 'sentadilla', sets: 4, repMin: 5, repMax: 8, rir: '1–2', restSec: 180, inc: 2, barbell: true, muscles: { cuadriceps: 1, gluteo: 0.5, erectores: 0.5 } }),
       ex({ id: 'd2-rumano', name: 'Peso muerto rumano', kind: 'main', lift: 'rumano', sets: 3, repMin: 6, repMax: 10, rir: '1–2', restSec: 150, inc: 2, barbell: true, muscles: { isquios: 1, gluteo: 0.5, erectores: 0.5 } }),
-      ex({ id: 'd2-prensa', name: 'Prensa', kind: 'acc', sets: 3, repMin: 8, repMax: 12, rir: '1–2', restSec: 120, inc: 5, muscles: { cuadriceps: 1, gluteo: 0.5 } }),
+      ex({ id: 'd2-extcuad', name: 'Extensiones de cuádriceps', kind: 'acc', sets: 3, repMin: 8, repMax: 12, rir: '1–2', restSec: 90, inc: 2.5, muscles: { cuadriceps: 1 } }),
       ex({ id: 'd2-femoral', name: 'Curl femoral sentado', kind: 'acc', sets: 3, repMin: 8, repMax: 12, rir: '0–1', restSec: 90, inc: 2.5, muscles: { isquios: 1 } }),
       ex({ id: 'd2-gemelos', name: 'Gemelos', kind: 'acc', sets: 4, repMin: 8, repMax: 12, rir: '0–1', restSec: 90, inc: 5, muscles: { gemelos: 1 } }),
-      ex({ id: 'd2-abdomen', name: 'Abdomen (rueda o crunch en polea)', kind: 'acc', sets: 3, repMin: 8, repMax: 15, rir: '0–1', restSec: 90, inc: 2.5, muscles: { abdomen: 1 } }),
+      ex({ id: 'd2-abdomen', name: 'Abdomen', kind: 'acc', sets: 3, repMin: 8, repMax: 15, rir: '0–1', restSec: 90, inc: 2.5, muscles: { abdomen: 1 } }),
     ],
   },
   {
@@ -41,10 +41,10 @@ export const DAYS: DayDef[] = [
     short: 'Full Body',
     offset: 4,
     exercises: [
-      ex({ id: 'd3-inclinado', name: 'Press inclinado en máquina', kind: 'acc', sets: 3, repMin: 6, repMax: 10, rir: '1–2', restSec: 150, inc: 2.5, muscles: { pecho: 1, deltAnt: 0.5, triceps: 0.5 } }),
-      ex({ id: 'd3-neutras', name: 'Dominadas con agarre neutro', kind: 'acc', sets: 3, repMin: 6, repMax: 10, rir: '1–2', restSec: 150, inc: 2.5, bodyweight: true, muscles: { dorsal: 1, espaldaAlta: 0.5, biceps: 0.5 } }),
-      ex({ id: 'd3-hack', name: 'Sentadilla hack o en máquina', kind: 'acc', sets: 3, repMin: 8, repMax: 10, rir: '1–2', restSec: 120, inc: 5, note: 'Sustituye a la sentadilla búlgara', muscles: { cuadriceps: 1, gluteo: 0.5 } }),
-      ex({ id: 'd3-plano', name: 'Press plano en máquina', kind: 'acc', sets: 3, repMin: 6, repMax: 10, rir: '1–2', restSec: 120, inc: 2.5, note: 'Sustituye a los fondos', muscles: { pecho: 1, deltAnt: 0.5, triceps: 0.5 } }),
+      ex({ id: 'd3-inclinado', name: 'Press inclinado', kind: 'acc', sets: 3, repMin: 6, repMax: 10, rir: '1–2', restSec: 150, inc: 2.5, muscles: { pecho: 1, deltAnt: 0.5, triceps: 0.5 } }),
+      ex({ id: 'd3-neutras', name: 'Dominadas', kind: 'acc', sets: 3, repMin: 6, repMax: 10, rir: '1–2', restSec: 150, inc: 2.5, bodyweight: true, muscles: { dorsal: 1, espaldaAlta: 0.5, biceps: 0.5 } }),
+      ex({ id: 'd3-hack', name: 'Sentadilla pendular', kind: 'acc', sets: 3, repMin: 8, repMax: 10, rir: '1–2', restSec: 120, inc: 5, note: 'Sustituye a la sentadilla búlgara', muscles: { cuadriceps: 1, gluteo: 0.5 } }),
+      ex({ id: 'd3-plano', name: 'Press plano', kind: 'acc', sets: 3, repMin: 6, repMax: 10, rir: '1–2', restSec: 120, inc: 2.5, note: 'Sustituye a los fondos', muscles: { pecho: 1, deltAnt: 0.5, triceps: 0.5 } }),
       ex({ id: 'd3-femoral', name: 'Curl femoral', kind: 'acc', sets: 3, repMin: 8, repMax: 12, rir: '0–1', restSec: 90, inc: 2.5, muscles: { isquios: 1 } }),
       ex({ id: 'd3-laterales', name: 'Elevaciones laterales', kind: 'acc', sets: 3, repMin: 10, repMax: 15, rir: '0–1', restSec: 90, inc: 1, muscles: { deltLat: 1 } }),
       ex({ id: 'd3-biceps', name: 'Curl de bíceps', kind: 'acc', sets: 3, repMin: 8, repMax: 12, rir: '0–1', restSec: 90, inc: 1, muscles: { biceps: 1 } }),
@@ -53,6 +53,24 @@ export const DAYS: DayDef[] = [
 ];
 
 export const DAY = (id: DayId) => DAYS.find((d) => d.id === id)!;
+export const exDef = (exId: string) => DAYS.flatMap((d) => d.exercises).find((e) => e.id === exId);
+
+/** Ejercicios que son el mismo en días distintos (comparten notas y récords). */
+const SAME_AS: Record<string, string> = { 'd3-laterales': 'd1-laterales' };
+export const exKey = (exId: string) => SAME_AS[exId] ?? exId;
+
+/** Pone a las sesiones guardadas los nombres actuales de los ejercicios. Devuelve true si cambió algo. */
+export function syncNames(s: GymSession): boolean {
+  let changed = false;
+  for (const e of s.exercises) {
+    const d = exDef(e.exId);
+    if (d && d.name !== e.name) {
+      e.name = d.name;
+      changed = true;
+    }
+  }
+  return changed;
+}
 export const LIFTS: { id: LiftId; name: string; short: string }[] = [
   { id: 'banca', name: 'Press banca', short: 'Banca' },
   { id: 'dominadas', name: 'Dominadas', short: 'Dominadas' },

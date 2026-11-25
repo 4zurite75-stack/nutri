@@ -3,7 +3,7 @@ import { ChevronDown, History, Info, List, SkipForward, Trophy } from 'lucide-re
 import { useGym } from '../store';
 import { getSettings, useSettings } from '../../state/settings';
 import { db } from '../../db/db';
-import { DAY, effectiveTarget, fmtLoad, oneRM, trainingMaxes, weekInfo, WAVES } from '../program';
+import { DAY, effectiveTarget, exKey, fmtLoad, oneRM, trainingMaxes, weekInfo, WAVES } from '../program';
 import { lastTimeFor, records, setE1RM } from '../history';
 import { useGymSessions } from '../store';
 import type { GymExerciseLog, GymSession, GymSet, ProgramConfig } from '../types';
@@ -37,9 +37,9 @@ async function feedback(session: GymSession, e: GymExerciseLog, s: GymSet) {
   const all = [...others, session];
   // Récord: supera el mejor 1RM estimado de este ejercicio (sesiones anteriores y series de hoy).
   const v = setE1RM(e, s, cfg);
-  const prev = records(others.filter((x) => x.status === 'done'), cfg).get(e.name);
+  const prev = records(others.filter((x) => x.status === 'done'), cfg).get(exKey(e.exId));
   if (v != null && prev) {
-    const today = Math.max(0, ...session.exercises.filter((x) => x.name === e.name).flatMap((x) => x.sets.filter((y) => y.id !== s.id).map((y) => setE1RM(x, y, cfg) ?? 0)));
+    const today = Math.max(0, ...session.exercises.filter((x) => exKey(x.exId) === exKey(e.exId)).flatMap((x) => x.sets.filter((y) => y.id !== s.id).map((y) => setE1RM(x, y, cfg) ?? 0)));
     const before = Math.max(prev.value, today);
     if (v > before + 0.05) {
       toast(`¡Récord en ${e.name.toLowerCase()}! 1RM estimado ${fmtKg(Math.round(v * 10) / 10)} kg (antes ${fmtKg(Math.round(before * 10) / 10)})`, {
@@ -153,7 +153,7 @@ function SetView({ session, cfg }: { session: GymSession; cfg: ProgramConfig }) 
           <p>{e.instructions}</p>
         </div>
       )}
-      {(firstOfExercise || showInfo) && <PastNotes name={e.name} currentId={session.id} />}
+      {(firstOfExercise || showInfo) && <PastNotes exId={e.exId} currentId={session.id} />}
       {e.note?.trim() && !firstOfExercise && (
         <div className="pnotes pnotes--today">
           <span className="pnotes__k">Tu nota de hoy</span>
@@ -272,7 +272,7 @@ function RestView({ session, cfg }: { session: GymSession; cfg: ProgramConfig })
         </button>
       </div>
       {lastEx >= 0 && <NoteBox exIndex={lastEx} />}
-      {lastEx >= 0 && newExercise && <PastNotes name={session.exercises[ei]?.name ?? ''} currentId={session.id} />}
+      {lastEx >= 0 && newExercise && <PastNotes exId={session.exercises[ei]?.exId ?? ''} currentId={session.id} />}
       {e && s && (
         <div className="rrest__next">
           <span className="rrest__next-k">{newExercise ? 'Siguiente ejercicio' : 'A continuación'}</span>
