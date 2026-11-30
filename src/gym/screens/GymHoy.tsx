@@ -1,21 +1,24 @@
 import { useMemo } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { CheckCircle2, ChevronRight, Moon, Play, RotateCcw } from 'lucide-react';
+import { CalendarClock, CheckCircle2, ChevronRight, Moon, Play, RotateCcw } from 'lucide-react';
 import { Page } from '../../ui/Page';
-import { useSettings } from '../../state/settings';
+import { setSetting, useSettings } from '../../state/settings';
 import { db } from '../../db/db';
 import { useGym, useGymSessions } from '../store';
-import { DAY, DAYS, TOTAL_WEEKS, buildSession, scheduledOn, sessionDate, trainingMaxes, LIFTS, weekInfo, weekOn } from '../program';
-import type { DayId, GymSession } from '../types';
+import { DAY, DAYS, MAX_MOVE, TOTAL_WEEKS, baseDate, buildSession, scheduledOn, sessionDate, sessionsOn, trainingMaxes, LIFTS, weekInfo, weekOn, withMove } from '../program';
+import type { DayId, GymSession, ProgramConfig } from '../types';
 import { addDays, dayLabel, fmtDateLong, fmtKg, isoDate, isoToTs } from '../../lib/format';
 import { ProgramSetup } from './ProgramSetup';
 import { StepsCard } from './StepsCard';
 import { weightTrend } from '../../lib/adaptive';
-import { confirm } from '../../ui/uiStore';
+import { confirm, showActions, toast } from '../../ui/uiStore';
 import { push } from '../../nav/nav';
 import { SessionDetail } from './GymHistory';
 
 const WEEKDAYS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+const dfWd = new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric' });
+/** «lunes 30» */
+const wd = (iso: string) => dfWd.format(new Date(iso + 'T12:00:00'));
 
 export const doneFor = (sessions: GymSession[], week: number, day: DayId) =>
   sessions.find((s) => s.status === 'done' && s.week === week && s.dayId === day);
@@ -31,6 +34,36 @@ async function startSession(week: number, day: DayId) {
   await st.start(week, day);
 }
 
+/** Cambia una sesión de día: elige entre los próximos días (hasta 6 días respecto a su día original). */
+export function moveSession(cfg: ProgramConfig, week: number, day: DayId) {
+  const today = isoDate();
+  const base = baseDate(cfg, week, day);
+  const cur = sessionDate(cfg, week, day);
+  const opts: string[] = [];
+  for (let i = -MAX_MOVE; i <= MAX_MOVE && opts.length < 7; i++) {
+    const d = addDays(base, i);
+    if (d >= today && d !== cur) opts.push(d);
+  }
+  const name = DAY(day).name;
+  const label = (d: string) => {
+    const others = sessionsOn(cfg, d).filter((x) => !(x.week === week && x.day === day));
+    const lab = dayLabel(d);
+    return `${lab}${d === base ? ' (su día)' : ''}${others.length ? ` · junto con ${DAY(others[0].day).short}` : ''}`;
+  };
+  showActions({
+    title: `¿A qué día pasas ${name}?`,
+    message: `Semana ${week}. ${cur === base ? 'Ahora está' : 'Ahora la tienes'} el ${wd(cur)}. El resto del programa no cambia.`,
+    actions: opts.map((d) => ({
+      label: label(d),
+      icon: <CalendarClock size={18} />,
+      onSelect: async () => {
+        await setSetting('program', withMove(cfg, week, day, d));
+        toast(`${name} pasa a ${dayLabel(d).toLowerCase()}`, { tone: 'success' });
+      },
+    })),
+  });
+}
+
 export function GymHoy() {
   const s = useSettings();
   const sessions = useGymSessions() ?? [];
@@ -39,7 +72,9 @@ export function GymHoy() {
   const cfg = s.program;
   const today = isoDate();
 
-  const todays = cfg ? scheduledOn(cfg, today) : null;
+  const todayList = cfg ? sessionsOn(cfg, today) : [];
+  const todays = todayList.find((x) => !doneFor(sessions, x.week, x.day)) ?? todayList[0] ?? null;
+  const alsoToday = todayList.filter((x) => x !== todays && !doneFor(sessions, x.week, x.day));
   const week = cfg ? Math.max(1, Math.min(TOTAL_WEEKS, weekOn(cfg, today))) : 1;
   const info = weekInfo(week);
   const preview = useMemo(() => (cfg && todays ? buildSession(todays.week, todays.day, sessions, cfg, 'preview') : null), [cfg, todays?.week, todays?.day, sessions]);
@@ -95,7 +130,10 @@ export function GymHoy() {
             </span>
           </div>
           <h2 className="ghero__title">{DAY(todays.day).name}</h2>
-          <p className="ghero__date">{fmtDateLong(isoToTs(today))}</p>
+          <p className="ghero__date">
+            {fmtDateLong(isoToTs(today))}
+            {baseDate(cfg, todays.week, todays.day) !== today && ` · movida desde el ${wd(baseDate(cfg, todays.week, todays.day))}`}
+          </p>
           {preview && !todayDone && (
             <ol className="ghero__list">
               {preview.exercises.map((e) => (
@@ -113,6 +151,11 @@ export function GymHoy() {
           ) : (
             <button className="btn btn--block btn--lg ghero__btn" onClick={() => void startSession(todays.week, todays.day)}>
               <Play size={20} fill="currentColor" /> {isActiveToday ? 'Continuar sesión' : 'Empezar sesión'}
+            </button>
+          )}
+          {!todayDone && !isActiveToday && (
+            <button className="ghero__move" onClick={() => moveSession(cfg, todays.week, todays.day)}>
+              <CalendarClock size={17} /> Cambiar de día
             </button>
           )}
         </section>
@@ -141,6 +184,15 @@ export function GymHoy() {
           <ChevronRight size={18} />
         </button>
       )}
+      {alsoToday.map((x) => (
+        <button key={`${x.week}-${x.day}`} className="gpending" onClick={() => void startSession(x.week, x.day)}>
+          <Play size={18} />
+          <span>
+            <b>También hoy:</b> {DAY(x.day).name}. Tócalo para hacerla.
+          </span>
+          <ChevronRight size={18} />
+        </button>
+      ))}
       {started && !finished &&
         missed.map((d) => (
           <button key={d.id} className="gpending" onClick={() => void startSession(week, d.id)}>
@@ -161,18 +213,27 @@ export function GymHoy() {
           <div className="gweek">
             {WEEKDAYS.map((l, i) => {
               const date = addDays(monday, i);
-              const day = DAYS.find((d) => d.offset === i);
-              const done = day && doneFor(sessions, week, day.id);
-              const state = !day ? 'rest' : done ? 'done' : date < today ? 'missed' : date === today ? 'today' : 'next';
+              const sc = sessionsOn(cfg, date)[0];
+              const done = sc && doneFor(sessions, sc.week, sc.day);
+              const state = !sc ? 'rest' : done ? 'done' : date < today ? 'missed' : date === today ? 'today' : 'next';
+              const movable = sc && !done && date >= today;
+              const moved = sc && baseDate(cfg, sc.week, sc.day) !== date;
               return (
-                <div key={i} className={`gweek__day is-${state}`}>
+                <button
+                  key={i}
+                  className={`gweek__day is-${state} ${moved ? 'is-moved' : ''}`}
+                  disabled={!movable}
+                  onClick={() => sc && moveSession(cfg, sc.week, sc.day)}
+                  aria-label={sc ? `${DAY(sc.day).name}: cambiar de día` : undefined}
+                >
                   <span className="gweek__l">{l}</span>
-                  <span className="gweek__dot">{day ? (done ? '✓' : day.short.charAt(0)) : ''}</span>
+                  <span className="gweek__dot">{sc ? (done ? '✓' : DAY(sc.day).short.charAt(0)) : ''}</span>
                   <span className="gweek__n">{new Date(isoToTs(date)).getDate()}</span>
-                </div>
+                </button>
               );
             })}
           </div>
+          <p className="hint group-hint">Toca un día con sesión para cambiarla de día.</p>
         </>
       )}
 

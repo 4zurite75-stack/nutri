@@ -310,6 +310,34 @@ html.rest-flash .runner::after {
   flex-direction: column;
   align-items: center;
   gap: 4px;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+.gweek__day:disabled {
+  opacity: 1;
+}
+.gweek__day:not(:disabled):active .gweek__dot {
+  transform: scale(0.9);
+}
+.gweek__day.is-moved .gweek__dot {
+  outline: 2px dashed rgba(var(--accent-rgb), 0.7);
+  outline-offset: 2px;
+}
+.ghero__move {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.85);
+}
+.ghero__move:active {
+  opacity: 0.6;
 }
 .gweek__l {
   font-size: 11px;

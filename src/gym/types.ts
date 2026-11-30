@@ -122,4 +122,6 @@ export interface ProgramConfig {
   barWeight: number; // 20 kg
   /** 1RM manual por ejercicio principal (opcional; sustituye a la calibración). */
   manual1RM: Partial<Record<LiftId, number>>;
+  /** Sesiones cambiadas de día: «semana-día» → fecha nueva (YYYY-MM-DD). */
+  moved?: Record<string, string>;
 }

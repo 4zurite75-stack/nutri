@@ -6,7 +6,7 @@ import { addDays, isoDate } from '../../lib/format';
 import { computePet, scoreDay, type DayInput, type DayScore, type PetState } from '../../lib/pet';
 import type { Targets } from '../../db/types';
 import type { GymSession, ProgramConfig } from '../../gym/types';
-import { scheduledOn } from '../../gym/program';
+import { sessionsOn } from '../../gym/program';
 
 export interface PetData {
   name: string;
@@ -54,9 +54,9 @@ export function usePet(): PetView | null | undefined {
     const doneKey = new Set((gymSessions as GymSession[]).filter((g) => g.status === 'done').map((g) => `${g.week}-${g.dayId}`));
     const gymOn = (date: string): DayInput['gym'] => {
       if (!program || date < program.startDate) return null;
-      const sc = scheduledOn(program, date);
-      if (!sc) return null;
-      if (doneKey.has(`${sc.week}-${sc.day}`)) return 'done';
+      const list = sessionsOn(program, date);
+      if (!list.length) return null;
+      if (list.every((sc) => doneKey.has(`${sc.week}-${sc.day}`))) return 'done';
       return date === today ? 'pending' : 'missed';
     };
     const input = (date: string): DayInput => {

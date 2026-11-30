@@ -145,16 +145,36 @@ export function addDaysIso(iso: string, n: number): string {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
-export const sessionDate = (cfg: ProgramConfig, week: number, day: DayId) => addDaysIso(cfg.startDate, (week - 1) * 7 + DAY(day).offset);
+/** Máximo de días que se puede mover una sesión respecto a su día original. */
+export const MAX_MOVE = 6;
+export const moveKey = (week: number, day: DayId) => `${week}-${day}`;
+
+/** Fecha original de la sesión en el calendario fijo. */
+export const baseDate = (cfg: ProgramConfig, week: number, day: DayId) => addDaysIso(cfg.startDate, (week - 1) * 7 + DAY(day).offset);
+
+/** Fecha de la sesión, teniendo en cuenta si la has cambiado de día. */
+export const sessionDate = (cfg: ProgramConfig, week: number, day: DayId) => cfg.moved?.[moveKey(week, day)] ?? baseDate(cfg, week, day);
+
+/** Sesiones que tocan una fecha (puede haber más de una si has juntado dos). */
+export function sessionsOn(cfg: ProgramConfig, date: string): { week: number; day: DayId }[] {
+  const w0 = weekOn(cfg, date);
+  const out: { week: number; day: DayId }[] = [];
+  for (let w = w0 - 1; w <= w0 + 1; w++) {
+    if (w < 1 || w > TOTAL_WEEKS) continue;
+    for (const d of DAYS) if (sessionDate(cfg, w, d.id) === date) out.push({ week: w, day: d.id });
+  }
+  return out;
+}
 
 /** Qué sesión toca una fecha (null si es día de descanso o fuera del programa). */
-export function scheduledOn(cfg: ProgramConfig, date: string): { week: number; day: DayId } | null {
-  const diff = Math.round((toTs(date) - toTs(cfg.startDate)) / 86400000);
-  if (diff < 0) return null;
-  const week = Math.floor(diff / 7) + 1;
-  if (week > TOTAL_WEEKS) return null;
-  const day = DAYS.find((d) => d.offset === diff % 7);
-  return day ? { week, day: day.id } : null;
+export const scheduledOn = (cfg: ProgramConfig, date: string) => sessionsOn(cfg, date)[0] ?? null;
+
+/** Devuelve la configuración con la sesión movida a `date` (o a su día original). */
+export function withMove(cfg: ProgramConfig, week: number, day: DayId, date: string): ProgramConfig {
+  const moved = { ...(cfg.moved ?? {}) };
+  if (date === baseDate(cfg, week, day)) delete moved[moveKey(week, day)];
+  else moved[moveKey(week, day)] = date;
+  return { ...cfg, moved };
 }
 
 /** Semana del programa en una fecha (1..17), aunque sea día de descanso. */
