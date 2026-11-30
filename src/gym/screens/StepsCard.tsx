@@ -1,9 +1,11 @@
 import { useState } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { db } from '../../db/db';
 import { ClipboardPaste, Footprints, HelpCircle, Pencil } from 'lucide-react';
 import { useDay } from '../../db/hooks';
 import { updateDay } from '../../db/actions';
 import { useSettings } from '../../state/settings';
-import { fmtK, isoDate } from '../../lib/format';
+import { addDays, dayLabel, fmtK, isoDate } from '../../lib/format';
 import { PromptSheet } from '../../ui/PromptSheet';
 import { Sheet, SheetHeader } from '../../ui/Sheet';
 import { toast } from '../../ui/uiStore';
@@ -58,9 +60,20 @@ export function StepsHelp({ open, onClose }: { open: boolean; onClose: () => voi
   );
 }
 
+/** Días hacia atrás que se pueden corregir. */
+export const STEPS_BACK = 7;
+const WD = ['D', 'L', 'M', 'X', 'J', 'V', 'S'];
+const short = (n: number) => (n >= 1000 ? `${(Math.round(n / 100) / 10).toString().replace('.', ',')}k` : String(n));
+
 export function StepsCard() {
-  const date = isoDate();
+  const today = isoDate();
+  const [date, setDate] = useState(today);
+  const isToday = date === today;
   const day = useDay(date);
+  const week = Array.from({ length: STEPS_BACK }, (_, i) => addDays(today, i - STEPS_BACK + 1));
+  const recent = useLiveQuery(() => db.days.where('date').between(week[0], today, true, true).toArray(), [today], []);
+  const stepsOf = (d: string) => recent.find((x) => x.date === d)?.steps;
+  const yesterday = addDays(today, -1);
   const { stepsGoal } = useSettings();
   const [manual, setManual] = useState(false);
   const [help, setHelp] = useState(false);
@@ -70,7 +83,7 @@ export function StepsCard() {
   const save = (n: number) =>
     void updateDay(date, (d) => {
       d.steps = n;
-    }).then(() => toast(`${fmtK(n)} pasos guardados`, { tone: 'success', duration: 1600 }));
+    }).then(() => toast(`${fmtK(n)} pasos guardados${isToday ? '' : ` (${dayLabel(date).toLowerCase()})`}`, { tone: 'success', duration: 1800 }));
 
   const paste = async () => {
     try {
@@ -90,7 +103,7 @@ export function StepsCard() {
         <span className="card__icon card__icon--steps">
           <Footprints size={18} />
         </span>
-        <span className="card__title">Pasos</span>
+        <span className="card__title">Pasos{isToday ? '' : ` · ${dayLabel(date)}`}</span>
         <span className="card__value">
           <b>{fmtK(steps)}</b> / {fmtK(stepsGoal)}
         </span>
@@ -98,22 +111,47 @@ export function StepsCard() {
       <div className="water__bar">
         <span className="steps__fill" style={{ transform: `scaleX(${pct})` }} />
       </div>
-      <div className="steps__btns">
-        <button className="water__btn steps__btn" onClick={() => void paste()}>
-          <ClipboardPaste size={16} /> Pegar de Salud
+      <div className="steps__days">
+        {week.map((d) => {
+          const v = stepsOf(d);
+          return (
+            <button key={d} className={`steps__day ${d === date ? 'is-on' : ''} ${v ? 'has-v' : ''}`} onClick={() => setDate(d)}>
+              <span>{d === today ? 'Hoy' : WD[new Date(d + 'T12:00:00').getDay()]}</span>
+              <b>{v ? short(v) : '—'}</b>
+            </button>
+          );
+        })}
+      </div>
+      {isToday && stepsOf(yesterday) == null && (
+        <button className="steps__nudge" onClick={() => setDate(yesterday)}>
+          Ayer no apuntaste pasos · toca para añadirlos
         </button>
-        <button className="water__btn steps__btn" onClick={() => setManual(true)} aria-label="Escribir pasos">
-          <Pencil size={16} />
-        </button>
+      )}
+      <div className={`steps__btns ${isToday ? '' : 'is-past'}`}>
+        {isToday ? (
+          <button className="water__btn steps__btn" onClick={() => void paste()}>
+            <ClipboardPaste size={16} /> Pegar de Salud
+          </button>
+        ) : (
+          <button className="water__btn steps__btn" onClick={() => setManual(true)}>
+            <Pencil size={16} /> {steps ? 'Cambiar' : 'Escribir'} los de {dayLabel(date).toLowerCase()}
+          </button>
+        )}
+        {isToday && (
+          <button className="water__btn steps__btn" onClick={() => setManual(true)} aria-label="Escribir pasos">
+            <Pencil size={16} />
+          </button>
+        )}
         <button className="water__btn steps__btn" onClick={() => setHelp(true)} aria-label="Cómo conectarlo con Salud">
           <HelpCircle size={16} />
         </button>
       </div>
       <PromptSheet
         open={manual}
-        title="Pasos de hoy"
+        title={isToday ? 'Pasos de hoy' : `Pasos de ${dayLabel(date).toLowerCase()}`}
         placeholder="8432"
         inputMode="numeric"
+        key={date}
         initial={steps ? String(steps) : ''}
         onClose={() => setManual(false)}
         onSubmit={(v) => {

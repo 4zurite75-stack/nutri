@@ -25,8 +25,8 @@ export interface PetView {
   missedYesterday: boolean;
 }
 
-/** Días que se recalculan por si se registran tarde (ayer y anteayer). Los anteriores quedan cerrados. */
-const OPEN_DAYS = 3;
+/** Días que se recalculan por si se registran tarde (p. ej. pasos de días pasados). Los anteriores quedan cerrados. */
+const OPEN_DAYS = 7;
 
 export function usePet(): PetView | null | undefined {
   const data = useLiveQuery(async () => {
