@@ -1,5 +1,5 @@
 import type { GymExerciseLog, GymSession, GymSet, ProgramConfig } from './types';
-import { epley, exKey, weekInfo, WAVES } from './program';
+import { epley, recKey, weekInfo, WAVES } from './program';
 
 const SHORT = { acumulacion: 'acumulación', intensificacion: 'intensificación', realizacion: 'AMRAP', descarga: 'descarga', calibracion: 'calibración' } as const;
 /** «AMRAP · ola de 10s». */
@@ -39,7 +39,7 @@ export function lastTimeFor(sessions: GymSession[], cur: GymSession, ei: number,
   const prev = comparableSession(sessions, cur);
   if (!prev) return null;
   const e = cur.exercises[ei];
-  const pe = prev.exercises.find((x) => x.exId === e.exId) ?? prev.exercises.find((x) => exKey(x.exId) === exKey(e.exId));
+  const pe = prev.exercises.find((x) => x.exId === e.exId && recKey(x) === recKey(e)) ?? prev.exercises.find((x) => recKey(x) === recKey(e));
   if (!pe) return null;
   const kind = e.sets[si].kind;
   const same = pe.sets.filter((x) => x.kind === kind);
@@ -84,7 +84,7 @@ export function records(sessions: GymSession[], cfg: ProgramConfig, skipId?: str
       for (const st of e.sets) {
         const v = setE1RM(e, st, cfg);
         if (v == null) continue;
-        const key = exKey(e.exId);
+        const key = recKey(e);
         const cur = best.get(key);
         if (!cur || v > cur.value)
           best.set(key, { key, name: e.name, value: v, weight: st.weight!, reps: st.reps!, bodyweight: !!e.bodyweight, date: st.doneAt ?? s.startedAt, week: s.week });

@@ -94,7 +94,10 @@ export function SessionDetail({ id }: { id: string }) {
       {s.exercises.map((e) => (
         <div key={e.exId} className="wd-ex">
           <div className="wd-ex__head">
-            <span className="wd-ex__name">{e.name}</span>
+            <span className="wd-ex__name">
+              {e.name}
+              {e.swap && <small className="muted"> · sustituye a {e.swap.from}</small>}
+            </span>
           </div>
           {e.note?.trim() && <p className="wd-note">📝 {e.note}</p>}
           <div className="wd-sets">

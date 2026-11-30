@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie';
-import type { CheckIn, DayLog, Entry, Food, MealTemplate, SettingRow, Supplement, WeightEntry } from './types';
+import type { BodyPhoto, CheckIn, DayLog, Entry, Food, MealTemplate, Measure, SettingRow, Supplement, WeightEntry } from './types';
 import { seedFoods } from './seedFoods';
 import type { GymSession } from '../gym/types';
 
@@ -13,6 +13,8 @@ export class NutriDB extends Dexie {
   checkins!: EntityTable<CheckIn, 'id'>;
   settings!: EntityTable<SettingRow, 'key'>;
   gymSessions!: EntityTable<GymSession, 'id'>;
+  measures!: EntityTable<Measure, 'date'>;
+  photos!: EntityTable<BodyPhoto, 'id'>;
 
   constructor() {
     super('nutri');
@@ -29,6 +31,11 @@ export class NutriDB extends Dexie {
     // v2: apartado Gym (sesiones del programa). Las tablas anteriores no cambian.
     this.version(2).stores({
       gymSessions: 'id, week, dayId, date, status',
+    });
+    // v3: medidas corporales y fotos del físico. Tampoco cambia nada de lo anterior.
+    this.version(3).stores({
+      measures: 'date',
+      photos: 'id, date, pose',
     });
     this.on('populate', (tx) => {
       tx.table('foods').bulkAdd(seedFoods());

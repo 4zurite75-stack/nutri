@@ -17,6 +17,7 @@ import { GymMiniBar, GymRestWatcher, RestAlarm } from './gym/runner/GymOverlays'
 import { useGym } from './gym/store';
 import { ErrorBoundary } from './ui/ErrorBoundary';
 import { CatPage } from './screens/gato/CatPage';
+import { CuerpoHome } from './screens/cuerpo/CuerpoHome';
 import { SuppReminderWatcher } from './screens/hoy/SuppReminderWatcher';
 
 function hideLaunch() {
@@ -55,6 +56,7 @@ export function App() {
         <TabView tab="m-michi" root={<CatPage />} />
         <TabView tab="hoy" root={<HoyHome />} />
         <TabView tab="alimentos" root={<AlimentosHome />} />
+        <TabView tab="cuerpo" root={<CuerpoHome />} />
         <TabView tab="progreso" root={<ProgresoHome />} />
         <TabView tab="ajustes" root={<AjustesHome />} />
       </main>

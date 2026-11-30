@@ -55,9 +55,63 @@ export const DAYS: DayDef[] = [
 export const DAY = (id: DayId) => DAYS.find((d) => d.id === id)!;
 export const exDef = (exId: string) => DAYS.flatMap((d) => d.exercises).find((e) => e.id === exId);
 
+/** Alternativas para cambiar un ejercicio en plena sesión. bw = con el peso corporal (se apunta el lastre). */
+export const ALTS: Record<string, { name: string; bw?: boolean }[]> = {
+  'd1-banca': [{ name: 'Press banca con mancuernas' }, { name: 'Press banca en multipower' }, { name: 'Press de pecho en máquina' }],
+  'd1-dominadas': [{ name: 'Jalón al pecho' }, { name: 'Jalón con agarre neutro' }],
+  'd1-militar': [{ name: 'Press militar con mancuernas' }, { name: 'Press de hombro en máquina' }, { name: 'Press militar en multipower' }],
+  'd1-remoT': [{ name: 'Remo con barra' }, { name: 'Remo en máquina' }, { name: 'Remo con mancuerna' }, { name: 'Remo en polea baja' }],
+  'd1-laterales': [{ name: 'Elevaciones laterales en polea' }, { name: 'Elevaciones laterales en máquina' }],
+  'd1-triceps': [{ name: 'Extensión de tríceps en polea' }, { name: 'Press francés' }, { name: 'Extensión de tríceps por encima de la cabeza' }],
+  'd2-sentadilla': [{ name: 'Sentadilla en multipower' }, { name: 'Sentadilla hack' }, { name: 'Sentadilla pendular' }, { name: 'Prensa' }],
+  'd2-rumano': [{ name: 'Peso muerto rumano con mancuernas' }, { name: 'Peso muerto rumano en multipower' }, { name: 'Hiperextensiones' }],
+  'd2-extcuad': [{ name: 'Prensa' }, { name: 'Sentadilla hack' }, { name: 'Sentadilla búlgara' }],
+  'd2-femoral': [{ name: 'Curl femoral tumbado' }, { name: 'Curl femoral de pie' }],
+  'd2-gemelos': [{ name: 'Gemelos en prensa' }, { name: 'Gemelos sentado' }, { name: 'Gemelos de pie' }],
+  'd2-abdomen': [{ name: 'Crunch en polea' }, { name: 'Rueda abdominal' }, { name: 'Elevaciones de piernas colgado', bw: true }],
+  'd3-inclinado': [{ name: 'Press inclinado con mancuernas' }, { name: 'Press inclinado en máquina' }, { name: 'Press inclinado en multipower' }],
+  'd3-neutras': [{ name: 'Jalón con agarre neutro' }, { name: 'Jalón al pecho' }],
+  'd3-hack': [{ name: 'Sentadilla hack' }, { name: 'Prensa' }, { name: 'Sentadilla en multipower' }],
+  'd3-plano': [{ name: 'Press plano con mancuernas' }, { name: 'Press plano en máquina' }, { name: 'Fondos', bw: true }],
+  'd3-femoral': [{ name: 'Curl femoral tumbado' }, { name: 'Curl femoral sentado' }],
+  'd3-laterales': [{ name: 'Elevaciones laterales en polea' }, { name: 'Elevaciones laterales en máquina' }],
+  'd3-biceps': [{ name: 'Curl con barra' }, { name: 'Curl con mancuernas' }, { name: 'Curl en polea' }],
+};
+
 /** Ejercicios que son el mismo en días distintos (comparten notas y récords). */
 const SAME_AS: Record<string, string> = { 'd3-laterales': 'd1-laterales' };
 export const exKey = (exId: string) => SAME_AS[exId] ?? exId;
+/** Clave para notas, récords y «la última vez»: un ejercicio sustituido va por su propio nombre. */
+export const recKey = (e: { exId: string; name: string; swap?: unknown }) => (e.swap ? `alt:${e.name}` : exKey(e.exId));
+
+/** Cambia el ejercicio `e` por `name` (o lo devuelve al original). Las series ya hechas no se tocan. */
+export function swapExercise(e: GymExerciseLog, name: string, bw?: boolean) {
+  if (e.swap) {
+    // Primero se deshace el cambio anterior.
+    const prev = e.swap;
+    e.name = prev.from;
+    e.bodyweight = prev.bodyweight;
+    e.barbell = prev.barbell;
+    e.sets.forEach((st, i) => {
+      if (!st.done && !st.skipped) st.targetWeight = prev.targets[i] ?? st.targetWeight;
+    });
+    delete e.swap;
+  }
+  if (name === e.name) return;
+  const targets = e.sets.map((st) => st.targetWeight);
+  e.swap = { from: e.name, bodyweight: e.bodyweight, barbell: e.barbell, targets };
+  e.name = name;
+  const nextBw = !!bw;
+  const changedKind = !!e.bodyweight !== nextBw;
+  e.bodyweight = nextBw || undefined;
+  e.barbell = /barra|multipower/i.test(name) && !/mancuern/i.test(name) ? e.barbell : false;
+  for (const st of e.sets) {
+    if (st.done || st.skipped) continue;
+    // Con otro ejercicio la carga calculada es solo orientativa: se apunta la que uses.
+    if (st.kind !== 'warmup' && st.kind !== 'deload') st.ask = { ...st.ask, weight: true };
+    if (changedKind || /mancuern|máquina|polea|prensa|hack|pendular|jalón|hiperext/i.test(name)) st.targetWeight = null;
+  }
+}
 
 /** Pone a las sesiones guardadas los nombres actuales de los ejercicios. Devuelve true si cambió algo. */
 export function syncNames(s: GymSession): boolean {
@@ -206,7 +260,7 @@ function findSet(sessions: GymSession[], lift: LiftId, kind: SetKind, week?: num
     .sort((a, b) => a.week - b.week || a.startedAt - b.startedAt);
   for (const session of list) {
     for (const e of session.exercises) {
-      if (e.lift !== lift) continue;
+      if (e.lift !== lift || e.swap) continue;
       const s = e.sets.find((x) => x.kind === kind && x.done && x.reps != null && x.weight != null);
       if (s) return { s, session };
     }
@@ -260,7 +314,7 @@ export function accessoryTarget(def: ExerciseDef, week: number, sessions: GymSes
     .filter((s) => s.week < week && weekInfo(s.week).phase !== 'descarga')
     .sort((a, b) => b.week - a.week || b.startedAt - a.startedAt);
   for (const s of prev) {
-    const e = s.exercises.find((x) => x.exId === def.id);
+    const e = s.exercises.find((x) => x.exId === def.id && !x.swap);
     const sets = e?.sets.filter((x) => x.kind === 'acc' && x.done && x.weight != null && x.reps != null) ?? [];
     if (!sets.length) continue;
     const weight = Math.max(...sets.map((x) => x.weight!));
@@ -352,7 +406,7 @@ function mainExercise(def: ExerciseDef, week: number, sessions: GymSession[], cf
       phase: 'calibracion',
       instructions: bw
         ? `Calienta. Haz 1 serie top de ${def.repMin}–${def.repMax} reps dejando 2 en reserva (RIR 2): si sin lastre haces más de ${def.repMax}, añade lastre; si no llegas a ${def.repMin}, usa asistencia. Después 2 series más con la misma carga.`
-        : `Calienta subiendo en 3–4 saltos. Haz 1 serie top de ${def.repMin}–${def.repMax} reps dejando 2 en reserva (RIR 2). Después 2 series más con un 10 % menos de peso.`,
+        : `Calienta con 3 series (10, 5 y 3 reps) subiendo de peso. Haz 1 serie top de ${def.repMin}–${def.repMax} reps dejando 2 en reserva (RIR 2). Después 2 series más con un 10 % menos de peso.`,
       sets: [
         ...(bw
           ? [mk('warmup', { targetWeight: null, targetReps: 5, restSec: 90 })]
@@ -467,7 +521,20 @@ export function weeklySets(week: number): Record<string, number> {
   for (const d of DAYS)
     for (const e of d.exercises) {
       let n = e.sets;
-      if (info.phase === 'descarga') n = e.kind === 'main' ? 3 : Math.ceil(e.sets / 2);
+      if (e.kind === 'main') {
+        // Series efectivas reales según la fase (sin calentamientos ni aproximaciones).
+        const W = info.wave == null ? null : WAVES[info.wave];
+        n =
+          info.phase === 'calibracion' || !W
+            ? 3
+            : info.phase === 'acumulacion'
+              ? W.acc.n + 1
+              : info.phase === 'intensificacion'
+                ? W.int.n + 1
+                : info.phase === 'realizacion'
+                  ? 1
+                  : DELOAD.length;
+      } else if (info.phase === 'descarga') n = Math.ceil(e.sets / 2);
       for (const [m, f] of Object.entries(e.muscles)) out[m] = (out[m] ?? 0) + n * (f ?? 0);
     }
   return out;

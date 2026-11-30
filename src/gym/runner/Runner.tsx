@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ChevronDown, History, Info, List, SkipForward, Trophy } from 'lucide-react';
+import { ChevronDown, History, Info, List, Pencil, Repeat, RotateCcw, SkipForward, Trophy } from 'lucide-react';
+import { PromptSheet } from '../../ui/PromptSheet';
 import { useGym } from '../store';
 import { getSettings, useSettings } from '../../state/settings';
 import { db } from '../../db/db';
-import { DAY, effectiveTarget, exKey, fmtLoad, oneRM, trainingMaxes, weekInfo, WAVES } from '../program';
+import { ALTS, DAY, effectiveTarget, fmtLoad, recKey, swapExercise, oneRM, trainingMaxes, weekInfo, WAVES } from '../program';
 import { lastTimeFor, records, setE1RM } from '../history';
 import { useGymSessions } from '../store';
 import type { GymExerciseLog, GymSession, GymSet, ProgramConfig } from '../types';
@@ -13,7 +14,7 @@ import { nextPending, progress } from './cursor';
 import { useNow } from './useNow';
 import { armAlarm } from '../../lib/alarm';
 import { setKeepAwake } from '../../lib/wakeLock';
-import { ask, toast } from '../../ui/uiStore';
+import { ask, showActions, toast } from '../../ui/uiStore';
 import { fmtKg } from '../../lib/format';
 import { OverviewSheet } from './OverviewSheet';
 import { FinishView } from './FinishView';
@@ -37,9 +38,9 @@ async function feedback(session: GymSession, e: GymExerciseLog, s: GymSet) {
   const all = [...others, session];
   // Récord: supera el mejor 1RM estimado de este ejercicio (sesiones anteriores y series de hoy).
   const v = setE1RM(e, s, cfg);
-  const prev = records(others.filter((x) => x.status === 'done'), cfg).get(exKey(e.exId));
+  const prev = records(others.filter((x) => x.status === 'done'), cfg).get(recKey(e));
   if (v != null && prev) {
-    const today = Math.max(0, ...session.exercises.filter((x) => exKey(x.exId) === exKey(e.exId)).flatMap((x) => x.sets.filter((y) => y.id !== s.id).map((y) => setE1RM(x, y, cfg) ?? 0)));
+    const today = Math.max(0, ...session.exercises.filter((x) => recKey(x) === recKey(e)).flatMap((x) => x.sets.filter((y) => y.id !== s.id).map((y) => setE1RM(x, y, cfg) ?? 0)));
     const before = Math.max(prev.value, today);
     if (v > before + 0.05) {
       toast(`¡Récord en ${e.name.toLowerCase()}! 1RM estimado ${fmtKg(Math.round(v * 10) / 10)} kg (antes ${fmtKg(Math.round(before * 10) / 10)})`, {
@@ -52,7 +53,7 @@ async function feedback(session: GymSession, e: GymExerciseLog, s: GymSet) {
       });
     }
   }
-  if (!e.lift) return;
+  if (!e.lift || e.swap) return;
   if (s.kind === 'top') {
     const rm = oneRM(e.lift, all, cfg);
     const tm = trainingMaxes(e.lift, all, cfg)[0];
@@ -85,6 +86,7 @@ function SetView({ session, cfg }: { session: GymSession; cfg: ProgramConfig }) 
   const [rir, setRir] = useState<number | null>(null);
   const [showInfo, setShowInfo] = useState(false);
   const [otherWeight, setOtherWeight] = useState(false);
+  const [customSwap, setCustomSwap] = useState(false);
   const sessions = useGymSessions();
   const last = useMemo(() => (sessions ? lastTimeFor(sessions, session, ei, si) : null), [sessions, session, ei, si]);
 
@@ -130,6 +132,28 @@ function SetView({ session, cfg }: { session: GymSession; cfg: ProgramConfig }) 
     void feedback(done, done.exercises[ei], done.exercises[ei].sets[si]);
   };
 
+  const doSwap = (name: string, bw?: boolean) => {
+    useGym.getState().mutate((x) => swapExercise(x.exercises[ei], name, bw));
+    const back = e.swap && name === e.swap.from;
+    toast(back ? `Vuelves a ${name.toLowerCase()}` : `Cambiado por ${name.toLowerCase()}`, { tone: 'success' });
+  };
+  const openSwap = () => {
+    const orig = e.swap?.from ?? e.name;
+    const alts = (ALTS[e.exId] ?? []).filter((a) => a.name !== e.name && a.name !== orig);
+    showActions({
+      title: `Cambiar ${orig.toLowerCase()}`,
+      message:
+        e.kind === 'main'
+          ? 'Úsalo si la máquina o la barra están ocupadas. Apunta el peso que uses: esta vez no cuenta para tu Training Max.'
+          : 'Úsalo si la máquina está ocupada. Apunta el peso que uses: la progresión de este ejercicio sigue donde la dejaste.',
+      actions: [
+        ...(e.swap ? [{ label: `Volver a ${orig}`, icon: <RotateCcw size={18} />, onSelect: () => doSwap(orig) }] : []),
+        ...alts.map((a) => ({ label: a.name, icon: <Repeat size={18} />, onSelect: () => doSwap(a.name, a.bw) })),
+        { label: 'Otro ejercicio…', icon: <Pencil size={18} />, onSelect: () => setCustomSwap(true) },
+      ],
+    });
+  };
+
   const skip = () =>
     useGym.getState().mutate((x) => {
       x.exercises[ei].sets[si].skipped = true;
@@ -143,9 +167,19 @@ function SetView({ session, cfg }: { session: GymSession; cfg: ProgramConfig }) 
       <div className="rset__ex">
         <span className="rset__count">
           Ejercicio {ei + 1} de {total}
+          <button className="rset__swap" onClick={openSwap}>
+            <Repeat size={14} /> Cambiar ejercicio
+          </button>
         </span>
         <h2 className="rset__name">{e.name}</h2>
-        {def?.note && <span className="rset__note">{def.note}</span>}
+        {e.swap ? (
+          <span className="rset__note rset__note--swap">
+            Sustituye a {e.swap.from}
+            {e.kind === 'main' ? ' · las cargas son orientativas' : ''}
+          </span>
+        ) : (
+          def?.note && <span className="rset__note">{def.note}</span>
+        )}
       </div>
       {(firstOfExercise || showInfo) && (
         <div className="rset__what">
@@ -153,7 +187,7 @@ function SetView({ session, cfg }: { session: GymSession; cfg: ProgramConfig }) 
           <p>{e.instructions}</p>
         </div>
       )}
-      {(firstOfExercise || showInfo) && <PastNotes exId={e.exId} currentId={session.id} />}
+      {(firstOfExercise || showInfo) && <PastNotes recKey={recKey(e)} currentId={session.id} />}
       {e.note?.trim() && !firstOfExercise && (
         <div className="pnotes pnotes--today">
           <span className="pnotes__k">Tu nota de hoy</span>
@@ -219,6 +253,16 @@ function SetView({ session, cfg }: { session: GymSession; cfg: ProgramConfig }) 
           <SkipForward size={16} /> Saltar esta serie
         </button>
       </div>
+      <PromptSheet
+        open={customSwap}
+        title="¿Qué ejercicio haces?"
+        placeholder="Press con mancuernas"
+        onClose={() => setCustomSwap(false)}
+        onSubmit={(v) => {
+          const n = v.trim();
+          if (n) doSwap(n.charAt(0).toUpperCase() + n.slice(1));
+        }}
+      />
     </div>
   );
 }
@@ -272,7 +316,7 @@ function RestView({ session, cfg }: { session: GymSession; cfg: ProgramConfig })
         </button>
       </div>
       {lastEx >= 0 && <NoteBox exIndex={lastEx} />}
-      {lastEx >= 0 && newExercise && <PastNotes exId={session.exercises[ei]?.exId ?? ''} currentId={session.id} />}
+      {lastEx >= 0 && newExercise && <PastNotes recKey={session.exercises[ei] ? recKey(session.exercises[ei]) : ''} currentId={session.id} />}
       {e && s && (
         <div className="rrest__next">
           <span className="rrest__next-k">{newExercise ? 'Siguiente ejercicio' : 'A continuación'}</span>

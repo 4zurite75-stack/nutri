@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ChevronRight, Settings2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Settings2 } from 'lucide-react';
 import { Page } from '../../ui/Page';
 import { setSetting, useSettings } from '../../state/settings';
 import { useGymSessions } from '../store';
@@ -35,11 +35,13 @@ export function ProgramPage() {
   const s = useSettings();
   const sessions = useGymSessions() ?? [];
   const cfg = s.program;
+  const [volSel, setVolWeek] = useState<number | null>(null);
   if (!cfg) return <Page title="Programa" large><p className="muted" style={{ padding: 24 }}>Activa el programa en la pestaña Hoy.</p></Page>;
   const today = isoDate();
   const current = Math.max(1, Math.min(TOTAL_WEEKS, weekOn(cfg, today)));
   const info = weekInfo(current);
-  const vol = weeklySets(current);
+  const volWeek = volSel ?? current;
+  const vol = weeklySets(volWeek);
   const volMax = Math.max(10, ...Object.values(vol));
 
   return (
@@ -138,8 +140,19 @@ export function ProgramPage() {
 
       <div className="section-head">
         <h2>Series por músculo</h2>
-        <span className="muted">semana {current}</span>
+        <span className="volnav">
+          <button className="icon-btn" disabled={volWeek <= 1} onClick={() => setVolWeek(volWeek - 1)} aria-label="Semana anterior">
+            <ChevronLeft size={20} />
+          </button>
+          <span className="muted">sem. {volWeek}</span>
+          <button className="icon-btn" disabled={volWeek >= TOTAL_WEEKS} onClick={() => setVolWeek(volWeek + 1)} aria-label="Semana siguiente">
+            <ChevronRight size={20} />
+          </button>
+        </span>
       </div>
+      <p className="hint group-hint" style={{ marginTop: -4 }}>
+        {weekInfo(volWeek).label}
+      </p>
       <div className="chart-card">
         <div className="mbars">
           {Object.entries(vol)
@@ -155,7 +168,7 @@ export function ProgramPage() {
             ))}
         </div>
         <p className="hint" style={{ padding: '0 4px' }}>
-          Serie directa = 1, indirecta = 0,5 (como en tu Excel).
+          Series efectivas de esa semana (sin calentamientos ni aproximaciones). Serie directa = 1, indirecta = 0,5.
         </p>
       </div>
     </Page>

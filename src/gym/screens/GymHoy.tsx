@@ -14,6 +14,7 @@ import { weightTrend } from '../../lib/adaptive';
 import { confirm, showActions, toast } from '../../ui/uiStore';
 import { push } from '../../nav/nav';
 import { SessionDetail } from './GymHistory';
+import { CycleReport } from './CycleReport';
 
 const WEEKDAYS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 const dfWd = new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric' });
@@ -120,7 +121,10 @@ export function GymHoy() {
         <section className="ghero">
           <span className="ghero__kicker">17 semanas completadas</span>
           <h2 className="ghero__title">¡Ciclo terminado!</h2>
-          <p className="ghero__text">Revisa tus Training Max finales en Programa y decidid el siguiente paso.</p>
+          <p className="ghero__text">Mira tu informe final y pégalo en el chat para preparar el siguiente ciclo.</p>
+          <button className="btn btn--block btn--lg ghero__btn" onClick={() => push(() => <CycleReport />)}>
+            Ver informe del ciclo
+          </button>
         </section>
       ) : todays ? (
         <section className={`ghero ${todayDone ? 'ghero--done' : ''}`}>

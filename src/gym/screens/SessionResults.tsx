@@ -18,6 +18,10 @@ export function sessionResults(session: GymSession, all: GymSession[], cfg: Prog
   for (const e of session.exercises) {
     const done = e.sets.filter((s) => s.done);
     if (!done.length) continue;
+    if (e.swap) {
+      rows.push({ name: e.name, icon: 'same', main: `${done.length} series hechas`, sub: `Sustituye a ${e.swap.from}: no cuenta para la progresión` });
+      continue;
+    }
     if (e.lift) {
       const top = e.sets.find((s) => s.kind === 'top' && s.done);
       if (top) {
@@ -52,7 +56,8 @@ export function sessionResults(session: GymSession, all: GymSession[], cfg: Prog
       }
       rows.push({ name: e.name, icon: 'same', main: `${done.length} series hechas` });
     } else {
-      const def = DAY(session.dayId).exercises.find((x) => x.id === e.exId)!;
+      const def = DAY(session.dayId).exercises.find((x) => x.id === e.exId);
+      if (!def) continue;
       const next = accessoryTarget(def, session.week + 1, upTo);
       const reps = done.map((s) => s.reps).join(', ');
       if (!next) continue;

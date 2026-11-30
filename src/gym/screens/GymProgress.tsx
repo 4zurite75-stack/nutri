@@ -14,7 +14,10 @@ import { doneFor } from './GymHoy';
 import { records } from '../history';
 import { FEEL_ROWS } from '../runner/Feel';
 import { Sparkline } from '../../charts/Sparkline';
-import { Trophy } from 'lucide-react';
+import { FileBarChart, PersonStanding, Trophy } from 'lucide-react';
+import { push } from '../../nav/nav';
+import { CycleReport } from './CycleReport';
+import { CuerpoHome } from '../../screens/cuerpo/CuerpoHome';
 
 export function GymProgress() {
   const s = useSettings();
@@ -29,7 +32,7 @@ export function GymProgress() {
     const out: { x: number; y: number; d: string }[] = [];
     for (const ses of sessions.filter((x) => x.status === 'done').sort((a, b) => a.startedAt - b.startedAt)) {
       for (const e of ses.exercises) {
-        if (e.lift !== lift) continue;
+        if (e.lift !== lift || e.swap) continue;
         let best = 0;
         let desc = '';
         for (const st of e.sets) {
@@ -74,6 +77,18 @@ export function GymProgress() {
 
   return (
     <Page title="Progreso" large>
+      <div className="gp-links">
+        <button className="gp-link" onClick={() => push(() => <CycleReport />)}>
+          <FileBarChart size={22} />
+          Informe del ciclo
+          <small>Todo tu progreso en una pantalla</small>
+        </button>
+        <button className="gp-link" onClick={() => push(() => <CuerpoHome back />)}>
+          <PersonStanding size={22} />
+          Fotos y medidas
+          <small>Tu físico semana a semana</small>
+        </button>
+      </div>
       <div className="kpis">
         <div className="kpi">
           <span className="kpi__label">Sesiones</span>

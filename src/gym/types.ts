@@ -88,6 +88,8 @@ export interface GymExerciseLog {
   sets: GymSet[];
   /** Notas personales de este ejercicio en esta sesión (técnica, ajustes de máquina…). */
   note?: string;
+  /** Ejercicio cambiado por otro en esta sesión (máquina ocupada…). No cuenta para la progresión. */
+  swap?: { from: string; bodyweight?: boolean; barbell?: boolean; targets: (number | null)[] };
 }
 
 export interface GymSession {

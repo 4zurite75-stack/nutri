@@ -2,12 +2,12 @@ import { create } from 'zustand';
 import type { ReactNode } from 'react';
 
 export type Mode = 'gym' | 'michi' | 'nutri';
-export type Tab = 'hoy' | 'alimentos' | 'progreso' | 'ajustes' | 'g-hoy' | 'g-programa' | 'g-historial' | 'g-progreso' | 'm-michi';
+export type Tab = 'hoy' | 'alimentos' | 'progreso' | 'ajustes' | 'g-hoy' | 'g-programa' | 'g-historial' | 'g-progreso' | 'm-michi' | 'cuerpo';
 
 export const MODE_TABS: Record<Mode, Tab[]> = {
   gym: ['g-hoy', 'g-programa', 'g-historial', 'g-progreso', 'ajustes'],
   michi: ['m-michi', 'ajustes'],
-  nutri: ['hoy', 'alimentos', 'progreso', 'ajustes'],
+  nutri: ['hoy', 'alimentos', 'cuerpo', 'progreso', 'ajustes'],
 };
 
 export interface StackEntry {
@@ -54,7 +54,7 @@ export const useNav = create<NavState>((set, get) => ({
   mode: initialMode,
   tab: MODE_TABS[initialMode][0],
   lastTab: { gym: 'g-hoy', michi: 'm-michi', nutri: 'hoy' },
-  stacks: { hoy: [], alimentos: [], progreso: [], ajustes: [], 'g-hoy': [], 'g-programa': [], 'g-historial': [], 'g-progreso': [], 'm-michi': [] },
+  stacks: { hoy: [], alimentos: [], progreso: [], ajustes: [], 'g-hoy': [], 'g-programa': [], 'g-historial': [], 'g-progreso': [], 'm-michi': [], cuerpo: [] },
   setMode: (m) => {
     const { mode, tab, lastTab } = get();
     if (m === mode) return;

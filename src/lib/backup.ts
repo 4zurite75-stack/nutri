@@ -1,6 +1,6 @@
 import { strFromU8, strToU8, unzip, zip, type Unzipped } from 'fflate';
 import { db } from '../db/db';
-import type { CheckIn, DayLog, Entry, Food, MealTemplate, SettingRow, Supplement, WeightEntry } from '../db/types';
+import type { BodyPhoto, CheckIn, DayLog, Entry, Food, MealTemplate, Measure, SettingRow, Supplement, WeightEntry } from '../db/types';
 import { isoDate } from './format';
 import type { GymSession } from '../gym/types';
 
@@ -23,7 +23,11 @@ interface BackupJSON {
   checkins: CheckIn[];
   settings: SettingRow[];
   gymSessions?: GymSession[];
+  measures?: Measure[];
+  photos?: PhotoJSON[];
 }
+
+type PhotoJSON = Omit<BodyPhoto, 'blob' | 'thumb'> & { file: string; thumbFile: string };
 
 type Files = Record<string, Uint8Array | [Uint8Array, { level: 0 }]>;
 const zipAsync = (files: Files) => new Promise<Uint8Array>((res, rej) => zip(files, { level: 6 }, (e, d) => (e ? rej(e) : res(d))));
@@ -53,8 +57,30 @@ function unpackFoods(list: FoodJSON[], raw: Unzipped): Food[] {
   }));
 }
 
+async function packPhotos(list: BodyPhoto[], files: Files): Promise<PhotoJSON[]> {
+  const out: PhotoJSON[] = [];
+  for (const { blob, thumb, ...p } of list) {
+    const file = `fotos/${p.date}-${p.pose}-${p.id}.jpg`;
+    const thumbFile = `fotos/miniaturas/${p.id}.jpg`;
+    files[file] = [new Uint8Array(await blob.arrayBuffer()), { level: 0 }];
+    files[thumbFile] = [new Uint8Array(await thumb.arrayBuffer()), { level: 0 }];
+    out.push({ ...p, file, thumbFile });
+  }
+  return out;
+}
+
+function unpackPhotos(list: PhotoJSON[], raw: Unzipped): BodyPhoto[] {
+  return list
+    .filter((p) => raw[p.file])
+    .map(({ file, thumbFile, ...p }) => ({
+      ...p,
+      blob: new Blob([raw[file] as BlobPart], { type: 'image/jpeg' }),
+      thumb: new Blob([(raw[thumbFile] ?? raw[file]) as BlobPart], { type: 'image/jpeg' }),
+    }));
+}
+
 export async function createBackup(): Promise<File> {
-  const [foods, entries, days, weights, supplements, templates, checkins, settings, gymSessions] = await Promise.all([
+  const [foods, entries, days, weights, supplements, templates, checkins, settings, gymSessions, measures, photos] = await Promise.all([
     db.foods.toArray(),
     db.entries.toArray(),
     db.days.toArray(),
@@ -64,6 +90,8 @@ export async function createBackup(): Promise<File> {
     db.checkins.toArray(),
     db.settings.toArray(),
     db.gymSessions.toArray(),
+    db.measures.toArray(),
+    db.photos.toArray(),
   ]);
   const files: Files = {};
   const json: BackupJSON = {
@@ -79,6 +107,8 @@ export async function createBackup(): Promise<File> {
     checkins,
     settings: settings.filter((s) => !PRIVATE_SETTINGS.has(s.key)),
     gymSessions,
+    measures,
+    photos: await packPhotos(photos, files),
   };
   files['datos.json'] = strToU8(JSON.stringify(json));
   const data = await zipAsync(files);
@@ -119,6 +149,15 @@ export async function restoreBackup({ json, raw }: BackupSummary) {
     await db.gymSessions.bulkPut(json.gymSessions ?? []);
     if (apiKey) await db.settings.put(apiKey);
   });
+  // Medidas y fotos: solo se sustituyen si la copia las trae (las copias antiguas no las tienen).
+  if (json.measures) {
+    await db.measures.clear();
+    await db.measures.bulkPut(json.measures);
+  }
+  if (json.photos) {
+    await db.photos.clear();
+    await db.photos.bulkPut(unpackPhotos(json.photos, raw));
+  }
 }
 
 /** Exporta tus alimentos propios y recetas (con sus ingredientes) para compartirlos con otra persona. */

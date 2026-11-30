@@ -159,3 +159,29 @@ export interface SettingRow {
   key: string;
   value: unknown;
 }
+
+/** Medidas corporales en cm (una fila por día). */
+export interface Measure {
+  date: string;
+  waist?: number;
+  hips?: number;
+  chest?: number;
+  arm?: number;
+  thigh?: number;
+  neck?: number;
+  createdAt: number;
+}
+
+export type Pose = 'frente' | 'perfil' | 'espalda';
+
+/** Foto del físico (solo se guarda en el móvil). */
+export interface BodyPhoto {
+  id: string;
+  date: string;
+  pose: Pose;
+  blob: Blob;
+  thumb: Blob;
+  width: number;
+  height: number;
+  createdAt: number;
+}
