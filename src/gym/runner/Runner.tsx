@@ -11,6 +11,7 @@ import type { GymExerciseLog, GymSession, GymSet, ProgramConfig } from '../types
 import { setLabel, repsText, loadText, setHowTo, platesText } from './labels';
 import { BigNumber } from './BigNumber';
 import { nextPending, progress } from './cursor';
+import { supersetBlocks } from '../program';
 import { useNow } from './useNow';
 import { armAlarm } from '../../lib/alarm';
 import { setKeepAwake } from '../../lib/wakeLock';
@@ -100,6 +101,10 @@ function SetView({ session, cfg }: { session: GymSession; cfg: ProgramConfig }) 
   }, [s.id]);
 
   const firstOfExercise = si === 0 || e.sets.slice(0, si).every((x) => !x.done && !x.skipped);
+  // Superserie: ejercicios del bloque y siguiente serie si no hay descanso.
+  const block = e.superset ? supersetBlocks(session.exercises).find((b) => b.includes(ei)) : undefined;
+  const after = nextPending(session, { ex: ei, set: si });
+  const goesStraight = !!block && s.restSec === 0 && after && after.ex !== ei ? session.exercises[after.ex].name : null;
   const weightStep = e.kind === 'acc' && def ? Math.max(def.inc, 1) : cfg.rounding;
   const plates = platesText(e, s.ask.weight ? weight : target, cfg);
   const total = session.exercises.length;
@@ -119,7 +124,7 @@ function SetView({ session, cfg }: { session: GymSession; cfg: ProgramConfig }) 
       set.done = true;
       set.skipped = false;
       set.doneAt = now;
-      const nxt = nextPending(x, { ex: ei, set: si + 1 });
+      const nxt = nextPending(x, { ex: ei, set: si });
       if (nxt) {
         x.cursor = nxt;
         x.rest = set.restSec > 0 ? { endsAt: now + set.restSec * 1000, duration: set.restSec } : null;
@@ -157,7 +162,7 @@ function SetView({ session, cfg }: { session: GymSession; cfg: ProgramConfig }) 
   const skip = () =>
     useGym.getState().mutate((x) => {
       x.exercises[ei].sets[si].skipped = true;
-      const nxt = nextPending(x, { ex: ei, set: si + 1 });
+      const nxt = nextPending(x, { ex: ei, set: si });
       x.cursor = nxt ?? { ex: x.exercises.length, set: 0 };
       x.rest = null;
     });
@@ -172,6 +177,16 @@ function SetView({ session, cfg }: { session: GymSession; cfg: ProgramConfig }) 
           </button>
         </span>
         <h2 className="rset__name">{e.name}</h2>
+        {block && (
+          <span className="rset__ss">
+            <b>Superserie</b>
+            {block.map((i) => (
+              <span key={i} className={i === ei ? 'is-on' : ''}>
+                {session.exercises[i].name}
+              </span>
+            ))}
+          </span>
+        )}
         {e.swap ? (
           <span className="rset__note rset__note--swap">
             Sustituye a {e.swap.from}
@@ -242,8 +257,9 @@ function SetView({ session, cfg }: { session: GymSession; cfg: ProgramConfig }) 
 
       <div className="rset__actions">
         <button className="btn btn--primary btn--block btn--lg" onClick={complete}>
-          Serie hecha
+          {goesStraight ? `Serie hecha → ${goesStraight}` : 'Serie hecha'}
         </button>
+        {goesStraight && <span className="rset__straight">Sin descanso: pasa directo al siguiente ejercicio de la superserie.</span>}
         {!s.ask.weight && !otherWeight && target != null && (
           <button className="link-btn rset__other" onClick={() => setOtherWeight(true)}>
             He usado otro peso
@@ -284,7 +300,8 @@ function RestView({ session, cfg }: { session: GymSession; cfg: ProgramConfig })
       lastEx = i;
     }
   }));
-  const newExercise = lastEx !== -1 && lastEx !== ei;
+  const sameBlock = !!e?.superset && session.exercises[lastEx]?.superset === e.superset;
+  const newExercise = lastEx !== -1 && lastEx !== ei && !sameBlock;
   const R = 108;
   const C = 2 * Math.PI * R;
   const adjust = (d: number) =>
@@ -344,7 +361,7 @@ export function Runner() {
 
   // Cuando acaba el descanso, se pasa solo a la siguiente serie.
   const resting = !!session?.rest && session.rest.endsAt > now;
-  const finished = useMemo(() => !!session && nextPending(session, { ex: 0, set: 0 }) === null, [session]);
+  const finished = useMemo(() => !!session && nextPending(session, null) === null, [session]);
 
   if (!session || !s0.program) return <div className="runner" aria-hidden />;
   const p = progress(session);

@@ -33,6 +33,8 @@ export interface ExerciseDef {
   /** Se carga en barra olímpica (para la calculadora de discos). */
   barbell?: boolean;
   note?: string;
+  /** Accesorios que se hacen en superserie: misma letra = mismo bloque (alternando series). */
+  superset?: string;
   muscles: Partial<Record<Muscle, number>>; // 1 = directa, 0,5 = indirecta
 }
 
@@ -88,6 +90,8 @@ export interface GymExerciseLog {
   sets: GymSet[];
   /** Notas personales de este ejercicio en esta sesión (técnica, ajustes de máquina…). */
   note?: string;
+  /** Bloque de superserie (misma letra = se alternan sus series). */
+  superset?: string;
   /** Ejercicio cambiado por otro en esta sesión (máquina ocupada…). No cuenta para la progresión. */
   swap?: { from: string; bodyweight?: boolean; barbell?: boolean; targets: (number | null)[] };
 }

@@ -17,8 +17,8 @@ export const DAYS: DayDef[] = [
       ex({ id: 'd1-dominadas', name: 'Dominadas', kind: 'main', lift: 'dominadas', sets: 4, repMin: 5, repMax: 8, rir: '1–2', restSec: 180, inc: 1, bodyweight: true, muscles: { dorsal: 1, espaldaAlta: 0.5, biceps: 0.5 } }),
       ex({ id: 'd1-militar', name: 'Press militar sentado', kind: 'main', lift: 'militar', sets: 3, repMin: 6, repMax: 10, rir: '1–2', restSec: 150, inc: 1, barbell: true, muscles: { deltAnt: 1, deltLat: 0.5, triceps: 0.5 } }),
       ex({ id: 'd1-remoT', name: 'Remo en T', kind: 'main', lift: 'remoT', sets: 3, repMin: 6, repMax: 10, rir: '1–2', restSec: 120, inc: 1, muscles: { espaldaAlta: 1, dorsal: 0.5, deltPost: 0.5, biceps: 0.5 } }),
-      ex({ id: 'd1-laterales', name: 'Elevaciones laterales', kind: 'acc', sets: 3, repMin: 10, repMax: 15, rir: '0–1', restSec: 90, inc: 1, muscles: { deltLat: 1 } }),
-      ex({ id: 'd1-triceps', name: 'Extensión de tríceps', kind: 'acc', sets: 3, repMin: 8, repMax: 12, rir: '0–1', restSec: 90, inc: 2.5, muscles: { triceps: 1 } }),
+      ex({ id: 'd1-laterales', name: 'Elevaciones laterales', kind: 'acc', sets: 3, repMin: 10, repMax: 15, rir: '0–1', restSec: 90, inc: 1, superset: 'A', muscles: { deltLat: 1 } }),
+      ex({ id: 'd1-triceps', name: 'Extensión de tríceps', kind: 'acc', sets: 3, repMin: 8, repMax: 12, rir: '0–1', restSec: 90, inc: 2.5, superset: 'A', muscles: { triceps: 1 } }),
     ],
   },
   {
@@ -29,10 +29,10 @@ export const DAYS: DayDef[] = [
     exercises: [
       ex({ id: 'd2-sentadilla', name: 'Patrón de sentadilla', kind: 'main', lift: 'sentadilla', sets: 4, repMin: 5, repMax: 8, rir: '1–2', restSec: 180, inc: 2, barbell: true, muscles: { cuadriceps: 1, gluteo: 0.5, erectores: 0.5 } }),
       ex({ id: 'd2-rumano', name: 'Peso muerto rumano', kind: 'main', lift: 'rumano', sets: 3, repMin: 6, repMax: 10, rir: '1–2', restSec: 150, inc: 2, barbell: true, muscles: { isquios: 1, gluteo: 0.5, erectores: 0.5 } }),
-      ex({ id: 'd2-extcuad', name: 'Extensiones de cuádriceps', kind: 'acc', sets: 3, repMin: 8, repMax: 12, rir: '1–2', restSec: 90, inc: 2.5, muscles: { cuadriceps: 1 } }),
-      ex({ id: 'd2-femoral', name: 'Curl femoral sentado', kind: 'acc', sets: 3, repMin: 8, repMax: 12, rir: '0–1', restSec: 90, inc: 2.5, muscles: { isquios: 1 } }),
-      ex({ id: 'd2-gemelos', name: 'Gemelos', kind: 'acc', sets: 4, repMin: 8, repMax: 12, rir: '0–1', restSec: 90, inc: 5, muscles: { gemelos: 1 } }),
-      ex({ id: 'd2-abdomen', name: 'Abdomen', kind: 'acc', sets: 3, repMin: 8, repMax: 15, rir: '0–1', restSec: 90, inc: 2.5, muscles: { abdomen: 1 } }),
+      ex({ id: 'd2-extcuad', name: 'Extensiones de cuádriceps', kind: 'acc', sets: 3, repMin: 8, repMax: 12, rir: '1–2', restSec: 90, inc: 2.5, superset: 'A', muscles: { cuadriceps: 1 } }),
+      ex({ id: 'd2-femoral', name: 'Curl femoral sentado', kind: 'acc', sets: 3, repMin: 8, repMax: 12, rir: '0–1', restSec: 90, inc: 2.5, superset: 'A', muscles: { isquios: 1 } }),
+      ex({ id: 'd2-gemelos', name: 'Gemelos', kind: 'acc', sets: 4, repMin: 8, repMax: 12, rir: '0–1', restSec: 90, inc: 5, superset: 'B', muscles: { gemelos: 1 } }),
+      ex({ id: 'd2-abdomen', name: 'Abdomen', kind: 'acc', sets: 3, repMin: 8, repMax: 15, rir: '0–1', restSec: 90, inc: 2.5, superset: 'B', muscles: { abdomen: 1 } }),
     ],
   },
   {
@@ -41,13 +41,13 @@ export const DAYS: DayDef[] = [
     short: 'Full Body',
     offset: 4,
     exercises: [
-      ex({ id: 'd3-inclinado', name: 'Press inclinado', kind: 'acc', sets: 3, repMin: 6, repMax: 10, rir: '1–2', restSec: 150, inc: 2.5, muscles: { pecho: 1, deltAnt: 0.5, triceps: 0.5 } }),
-      ex({ id: 'd3-neutras', name: 'Dominadas', kind: 'acc', sets: 3, repMin: 6, repMax: 10, rir: '1–2', restSec: 150, inc: 2.5, bodyweight: true, muscles: { dorsal: 1, espaldaAlta: 0.5, biceps: 0.5 } }),
-      ex({ id: 'd3-hack', name: 'Sentadilla pendular', kind: 'acc', sets: 3, repMin: 8, repMax: 10, rir: '1–2', restSec: 120, inc: 5, note: 'Sustituye a la sentadilla búlgara', muscles: { cuadriceps: 1, gluteo: 0.5 } }),
-      ex({ id: 'd3-plano', name: 'Press plano', kind: 'acc', sets: 3, repMin: 6, repMax: 10, rir: '1–2', restSec: 120, inc: 2.5, note: 'Sustituye a los fondos', muscles: { pecho: 1, deltAnt: 0.5, triceps: 0.5 } }),
-      ex({ id: 'd3-femoral', name: 'Curl femoral', kind: 'acc', sets: 3, repMin: 8, repMax: 12, rir: '0–1', restSec: 90, inc: 2.5, muscles: { isquios: 1 } }),
-      ex({ id: 'd3-laterales', name: 'Elevaciones laterales', kind: 'acc', sets: 3, repMin: 10, repMax: 15, rir: '0–1', restSec: 90, inc: 1, muscles: { deltLat: 1 } }),
-      ex({ id: 'd3-biceps', name: 'Curl de bíceps', kind: 'acc', sets: 3, repMin: 8, repMax: 12, rir: '0–1', restSec: 90, inc: 1, muscles: { biceps: 1 } }),
+      ex({ id: 'd3-inclinado', name: 'Press inclinado', kind: 'acc', sets: 3, repMin: 6, repMax: 10, rir: '1–2', restSec: 150, inc: 2.5, superset: 'A', muscles: { pecho: 1, deltAnt: 0.5, triceps: 0.5 } }),
+      ex({ id: 'd3-neutras', name: 'Dominadas', kind: 'acc', sets: 3, repMin: 6, repMax: 10, rir: '1–2', restSec: 150, inc: 2.5, bodyweight: true, superset: 'A', muscles: { dorsal: 1, espaldaAlta: 0.5, biceps: 0.5 } }),
+      ex({ id: 'd3-hack', name: 'Sentadilla pendular', kind: 'acc', sets: 3, repMin: 8, repMax: 10, rir: '1–2', restSec: 120, inc: 5, note: 'Sustituye a la sentadilla búlgara', superset: 'B', muscles: { cuadriceps: 1, gluteo: 0.5 } }),
+      ex({ id: 'd3-femoral', name: 'Curl femoral', kind: 'acc', sets: 3, repMin: 8, repMax: 12, rir: '0–1', restSec: 90, inc: 2.5, superset: 'B', muscles: { isquios: 1 } }),
+      ex({ id: 'd3-plano', name: 'Press plano', kind: 'acc', sets: 3, repMin: 6, repMax: 10, rir: '1–2', restSec: 120, inc: 2.5, note: 'Sustituye a los fondos', superset: 'C', muscles: { pecho: 1, deltAnt: 0.5, triceps: 0.5 } }),
+      ex({ id: 'd3-biceps', name: 'Curl de bíceps', kind: 'acc', sets: 3, repMin: 8, repMax: 12, rir: '0–1', restSec: 90, inc: 1, superset: 'C', muscles: { biceps: 1 } }),
+      ex({ id: 'd3-laterales', name: 'Elevaciones laterales', kind: 'acc', sets: 3, repMin: 10, repMax: 15, rir: '0–1', restSec: 90, inc: 1, superset: 'C', muscles: { deltLat: 1 } }),
     ],
   },
 ];
@@ -489,6 +489,40 @@ function accExercise(def: ExerciseDef, week: number, sessions: GymSession[]): Gy
   };
 }
 
+/** Descanso tras cada vuelta de una superserie. */
+export const SUPERSET_REST = 60;
+
+/** Bloques consecutivos de una misma superserie (índices de ejercicio). */
+export function supersetBlocks(exercises: { superset?: string }[]): number[][] {
+  const out: number[][] = [];
+  exercises.forEach((e, i) => {
+    const last = out[out.length - 1];
+    if (e.superset && last && exercises[last[0]].superset === e.superset && last[last.length - 1] === i - 1) last.push(i);
+    else if (e.superset) out.push([i]);
+  });
+  return out.filter((b) => b.length > 1);
+}
+
+/** Superseries: se alternan las series del bloque sin descanso y se descansa 1 min al acabar cada vuelta. */
+function applySupersets(list: GymExerciseLog[]): GymExerciseLog[] {
+  const defs = DAYS.flatMap((d) => d.exercises);
+  for (const e of list) e.superset = defs.find((d) => d.id === e.exId)?.superset;
+  for (const block of supersetBlocks(list)) {
+    const rounds = Math.max(...block.map((i) => list[i].sets.length));
+    for (let r = 0; r < rounds; r++) {
+      const withSet = block.filter((i) => r < list[i].sets.length);
+      withSet.forEach((i, k) => (list[i].sets[r].restSec = k === withSet.length - 1 ? SUPERSET_REST : 0));
+    }
+    const names = block.map((i) => list[i].name);
+    for (const i of block) {
+      const others = names.filter((n) => n !== list[i].name);
+      const with_ = others.length === 1 ? others[0] : `${others.slice(0, -1).join(', ')} y ${others[others.length - 1]}`;
+      list[i].instructions = `Superserie con ${with_.toLowerCase()}: alterna una serie de cada uno sin descanso y descansa 1 min al acabar la vuelta. ${list[i].instructions}`;
+    }
+  }
+  return list;
+}
+
 export function buildSession(week: number, day: DayId, sessions: GymSession[], cfg: ProgramConfig, id: string): GymSession {
   const d = DAY(day);
   return {
@@ -498,7 +532,7 @@ export function buildSession(week: number, day: DayId, sessions: GymSession[], c
     date: sessionDate(cfg, week, day),
     status: 'active',
     startedAt: Date.now(),
-    exercises: d.exercises.map((def) => (def.kind === 'main' ? mainExercise(def, week, sessions, cfg) : accExercise(def, week, sessions))),
+    exercises: applySupersets(d.exercises.map((def) => (def.kind === 'main' ? mainExercise(def, week, sessions, cfg) : accExercise(def, week, sessions)))),
     cursor: { ex: 0, set: 0 },
     rest: null,
   };

@@ -1,16 +1,36 @@
 import type { GymSession } from '../types';
+import { supersetBlocks } from '../program';
 
-/** Siguiente serie pendiente a partir de una posición (en orden de la sesión). */
-export function nextPending(s: GymSession, from: { ex: number; set: number }): { ex: number; set: number } | null {
-  for (let e = from.ex; e < s.exercises.length; e++) {
-    const sets = s.exercises[e].sets;
-    for (let i = e === from.ex ? from.set : 0; i < sets.length; i++) if (!sets[i].done && !sets[i].skipped) return { ex: e, set: i };
-  }
-  // Si quedó algo atrás sin hacer (saltado por error), se ofrece al final.
+type Pos = { ex: number; set: number };
+
+/** Orden en que se hacen las series: en orden, salvo las superseries, que alternan sus ejercicios vuelta a vuelta. */
+export function setOrder(s: GymSession): Pos[] {
+  const blocks = supersetBlocks(s.exercises);
+  const out: Pos[] = [];
   for (let e = 0; e < s.exercises.length; e++) {
-    const sets = s.exercises[e].sets;
-    for (let i = 0; i < sets.length; i++) if (!sets[i].done && !sets[i].skipped) return { ex: e, set: i };
+    const block = blocks.find((b) => b[0] === e);
+    if (block) {
+      const rounds = Math.max(...block.map((i) => s.exercises[i].sets.length));
+      for (let r = 0; r < rounds; r++) for (const i of block) if (r < s.exercises[i].sets.length) out.push({ ex: i, set: r });
+      e = block[block.length - 1];
+      continue;
+    }
+    s.exercises[e].sets.forEach((_, i) => out.push({ ex: e, set: i }));
   }
+  return out;
+}
+
+const pending = (s: GymSession, p: Pos) => {
+  const x = s.exercises[p.ex]?.sets[p.set];
+  return !!x && !x.done && !x.skipped;
+};
+
+/** Siguiente serie pendiente después de `after` (o la primera, si es null). Si quedó algo atrás sin hacer, se ofrece al final. */
+export function nextPending(s: GymSession, after: Pos | null): Pos | null {
+  const order = setOrder(s);
+  const idx = after ? order.findIndex((p) => p.ex === after.ex && p.set === after.set) : -1;
+  for (let i = idx + 1; i < order.length; i++) if (pending(s, order[i])) return order[i];
+  for (let i = 0; i <= idx && i < order.length; i++) if (pending(s, order[i])) return order[i];
   return null;
 }
 

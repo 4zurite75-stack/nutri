@@ -1589,3 +1589,36 @@ html.rest-flash .runner::after {
 .gp-link svg {
   color: var(--accent);
 }
+
+/* ---------- Superseries ---------- */
+.rset__ss {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 13px;
+}
+.rset__ss b {
+  color: #64d2ff;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.rset__ss span {
+  padding: 3px 9px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+.rset__ss span.is-on {
+  background: rgba(100, 210, 255, 0.16);
+  color: #64d2ff;
+  font-weight: 650;
+}
+.rset__straight {
+  display: block;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-2);
+}
