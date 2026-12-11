@@ -101,10 +101,8 @@ function SetView({ session, cfg }: { session: GymSession; cfg: ProgramConfig }) 
   }, [s.id]);
 
   const firstOfExercise = si === 0 || e.sets.slice(0, si).every((x) => !x.done && !x.skipped);
-  // Superserie: ejercicios del bloque y siguiente serie si no hay descanso.
+  // Superserie: ejercicios del bloque (se alternan serie a serie).
   const block = e.superset ? supersetBlocks(session.exercises).find((b) => b.includes(ei)) : undefined;
-  const after = nextPending(session, { ex: ei, set: si });
-  const goesStraight = !!block && s.restSec === 0 && after && after.ex !== ei ? session.exercises[after.ex].name : null;
   const weightStep = e.kind === 'acc' && def ? Math.max(def.inc, 1) : cfg.rounding;
   const plates = platesText(e, s.ask.weight ? weight : target, cfg);
   const total = session.exercises.length;
@@ -257,9 +255,8 @@ function SetView({ session, cfg }: { session: GymSession; cfg: ProgramConfig }) 
 
       <div className="rset__actions">
         <button className="btn btn--primary btn--block btn--lg" onClick={complete}>
-          {goesStraight ? `Serie hecha → ${goesStraight}` : 'Serie hecha'}
+          Serie hecha
         </button>
-        {goesStraight && <span className="rset__straight">Sin descanso: pasa directo al siguiente ejercicio de la superserie.</span>}
         {!s.ask.weight && !otherWeight && target != null && (
           <button className="link-btn rset__other" onClick={() => setOtherWeight(true)}>
             He usado otro peso

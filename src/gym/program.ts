@@ -489,7 +489,7 @@ function accExercise(def: ExerciseDef, week: number, sessions: GymSession[]): Gy
   };
 }
 
-/** Descanso tras cada vuelta de una superserie. */
+/** Descanso después de cada serie de una superserie. */
 export const SUPERSET_REST = 60;
 
 /** Bloques consecutivos de una misma superserie (índices de ejercicio). */
@@ -503,21 +503,17 @@ export function supersetBlocks(exercises: { superset?: string }[]): number[][] {
   return out.filter((b) => b.length > 1);
 }
 
-/** Superseries: se alternan las series del bloque sin descanso y se descansa 1 min al acabar cada vuelta. */
+/** Superseries: se alternan las series de los ejercicios del bloque con 1 min de descanso después de cada serie. */
 function applySupersets(list: GymExerciseLog[]): GymExerciseLog[] {
   const defs = DAYS.flatMap((d) => d.exercises);
   for (const e of list) e.superset = defs.find((d) => d.id === e.exId)?.superset;
   for (const block of supersetBlocks(list)) {
-    const rounds = Math.max(...block.map((i) => list[i].sets.length));
-    for (let r = 0; r < rounds; r++) {
-      const withSet = block.filter((i) => r < list[i].sets.length);
-      withSet.forEach((i, k) => (list[i].sets[r].restSec = k === withSet.length - 1 ? SUPERSET_REST : 0));
-    }
+    for (const i of block) for (const st of list[i].sets) st.restSec = SUPERSET_REST;
     const names = block.map((i) => list[i].name);
     for (const i of block) {
       const others = names.filter((n) => n !== list[i].name);
       const with_ = others.length === 1 ? others[0] : `${others.slice(0, -1).join(', ')} y ${others[others.length - 1]}`;
-      list[i].instructions = `Superserie con ${with_.toLowerCase()}: alterna una serie de cada uno sin descanso y descansa 1 min al acabar la vuelta. ${list[i].instructions}`;
+      list[i].instructions = `Superserie con ${with_.toLowerCase()}: alterna una serie de cada uno, descansando 1 min después de cada serie. ${list[i].instructions}`;
     }
   }
   return list;
