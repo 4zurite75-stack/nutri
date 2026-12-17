@@ -10,8 +10,12 @@ export function setOrder(s: GymSession): Pos[] {
   for (let e = 0; e < s.exercises.length; e++) {
     const block = blocks.find((b) => b[0] === e);
     if (block) {
-      const rounds = Math.max(...block.map((i) => s.exercises[i].sets.length));
-      for (let r = 0; r < rounds; r++) for (const i of block) if (r < s.exercises[i].sets.length) out.push({ ex: i, set: r });
+      // Primero los calentamientos de cada ejercicio; después se alternan las demás series.
+      const idx = (i: number, warm: boolean) => s.exercises[i].sets.map((x, k) => ((x.kind === 'warmup') === warm ? k : -1)).filter((k) => k >= 0);
+      for (const i of block) for (const k of idx(i, true)) out.push({ ex: i, set: k });
+      const work = block.map((i) => idx(i, false));
+      const rounds = Math.max(...work.map((w) => w.length));
+      for (let r = 0; r < rounds; r++) block.forEach((i, b) => r < work[b].length && out.push({ ex: i, set: work[b][r] }));
       e = block[block.length - 1];
       continue;
     }

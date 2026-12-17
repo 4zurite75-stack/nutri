@@ -17,7 +17,10 @@ export function phaseText(week: number) {
  * Si esa no se hizo, la de la ola de antes. En la primera ola no hay con qué comparar.
  */
 export function comparableSession(sessions: GymSession[], cur: GymSession): GymSession | null {
-  for (let w = cur.week - 4; w >= 2; w -= 4) {
+  const ci = weekInfo(cur.week);
+  for (let w = cur.week - 1; w >= 2; w--) {
+    const wi = weekInfo(w);
+    if (wi.phase !== ci.phase || (wi.round ?? 1) !== (ci.round ?? 1) || wi.wave === ci.wave) continue;
     const s = sessions.find((x) => x.status === 'done' && x.id !== cur.id && x.week === w && x.dayId === cur.dayId);
     if (s) return s;
   }

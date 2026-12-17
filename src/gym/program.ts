@@ -13,12 +13,14 @@ export const DAYS: DayDef[] = [
     short: 'Torso',
     offset: 0,
     exercises: [
-      ex({ id: 'd1-banca', name: 'Press banca con barra', kind: 'main', lift: 'banca', sets: 4, repMin: 5, repMax: 8, rir: '1–2', restSec: 180, inc: 1, barbell: true, muscles: { pecho: 1, deltAnt: 0.5, triceps: 0.5 } }),
-      ex({ id: 'd1-dominadas', name: 'Dominadas', kind: 'main', lift: 'dominadas', sets: 4, repMin: 5, repMax: 8, rir: '1–2', restSec: 180, inc: 1, bodyweight: true, muscles: { dorsal: 1, espaldaAlta: 0.5, biceps: 0.5 } }),
-      ex({ id: 'd1-militar', name: 'Press militar sentado', kind: 'main', lift: 'militar', sets: 3, repMin: 6, repMax: 10, rir: '1–2', restSec: 150, inc: 1, barbell: true, muscles: { deltAnt: 1, deltLat: 0.5, triceps: 0.5 } }),
-      ex({ id: 'd1-remoT', name: 'Remo en T', kind: 'main', lift: 'remoT', sets: 3, repMin: 6, repMax: 10, rir: '1–2', restSec: 120, inc: 1, muscles: { espaldaAlta: 1, dorsal: 0.5, deltPost: 0.5, biceps: 0.5 } }),
-      ex({ id: 'd1-laterales', name: 'Elevaciones laterales', kind: 'acc', sets: 3, repMin: 10, repMax: 15, rir: '0–1', restSec: 90, inc: 1, superset: 'A', muscles: { deltLat: 1 } }),
-      ex({ id: 'd1-triceps', name: 'Extensión de tríceps', kind: 'acc', sets: 3, repMin: 8, repMax: 12, rir: '0–1', restSec: 90, inc: 2.5, superset: 'A', muscles: { triceps: 1 } }),
+      ex({ id: 'd1-banca', name: 'Press banca con barra', kind: 'main', lift: 'banca', sets: 4, repMin: 5, repMax: 8, rir: '1–2', restSec: 180, inc: 1, barbell: true, superset: 'A', muscles: { pecho: 1, deltAnt: 0.5, triceps: 0.5 } }),
+      ex({ id: 'd1-remoT', name: 'Remo en T', kind: 'main', lift: 'remoT', sets: 3, repMin: 6, repMax: 10, rir: '1–2', restSec: 120, inc: 1, superset: 'A', muscles: { espaldaAlta: 1, dorsal: 0.5, deltPost: 0.5, biceps: 0.5 } }),
+      ex({ id: 'd1-militar', name: 'Press militar sentado', kind: 'main', lift: 'militar', sets: 3, repMin: 6, repMax: 10, rir: '1–2', restSec: 150, inc: 1, barbell: true, superset: 'B', muscles: { deltAnt: 1, deltLat: 0.5, triceps: 0.5 } }),
+      ex({ id: 'd1-dominadas', name: 'Dominadas', kind: 'main', lift: 'dominadas', sets: 4, repMin: 5, repMax: 8, rir: '1–2', restSec: 180, inc: 1, bodyweight: true, superset: 'B', muscles: { dorsal: 1, espaldaAlta: 0.5, biceps: 0.5 } }),
+      ex({ id: 'd1-laterales', name: 'Elevaciones laterales', kind: 'acc', sets: 4, repMin: 10, repMax: 15, rir: '0–1', restSec: 60, inc: 1, superset: 'C', muscles: { deltLat: 1 } }),
+      ex({ id: 'd1-facepull', name: 'Face pull', kind: 'acc', sets: 4, repMin: 12, repMax: 15, rir: '0–1', restSec: 60, inc: 2.5, superset: 'C', muscles: { deltPost: 1, espaldaAlta: 0.5 } }),
+      ex({ id: 'd1-triceps', name: 'Extensión de tríceps', kind: 'acc', sets: 3, repMin: 8, repMax: 12, rir: '0–1', restSec: 60, inc: 2.5, superset: 'D', muscles: { triceps: 1 } }),
+      ex({ id: 'd1-biceps', name: 'Curl de bíceps', kind: 'acc', sets: 3, repMin: 8, repMax: 12, rir: '0–1', restSec: 60, inc: 1, superset: 'D', muscles: { biceps: 1 } }),
     ],
   },
   {
@@ -27,12 +29,12 @@ export const DAYS: DayDef[] = [
     short: 'Pierna',
     offset: 2,
     exercises: [
-      ex({ id: 'd2-sentadilla', name: 'Patrón de sentadilla', kind: 'main', lift: 'sentadilla', sets: 4, repMin: 5, repMax: 8, rir: '1–2', restSec: 180, inc: 2, barbell: true, muscles: { cuadriceps: 1, gluteo: 0.5, erectores: 0.5 } }),
-      ex({ id: 'd2-rumano', name: 'Peso muerto rumano', kind: 'main', lift: 'rumano', sets: 3, repMin: 6, repMax: 10, rir: '1–2', restSec: 150, inc: 2, barbell: true, muscles: { isquios: 1, gluteo: 0.5, erectores: 0.5 } }),
-      ex({ id: 'd2-extcuad', name: 'Extensiones de cuádriceps', kind: 'acc', sets: 3, repMin: 8, repMax: 12, rir: '1–2', restSec: 90, inc: 2.5, superset: 'A', muscles: { cuadriceps: 1 } }),
-      ex({ id: 'd2-femoral', name: 'Curl femoral sentado', kind: 'acc', sets: 3, repMin: 8, repMax: 12, rir: '0–1', restSec: 90, inc: 2.5, superset: 'A', muscles: { isquios: 1 } }),
-      ex({ id: 'd2-gemelos', name: 'Gemelos', kind: 'acc', sets: 4, repMin: 8, repMax: 12, rir: '0–1', restSec: 90, inc: 5, superset: 'B', muscles: { gemelos: 1 } }),
-      ex({ id: 'd2-abdomen', name: 'Abdomen', kind: 'acc', sets: 3, repMin: 8, repMax: 15, rir: '0–1', restSec: 90, inc: 2.5, superset: 'B', muscles: { abdomen: 1 } }),
+      ex({ id: 'd2-sentadilla', name: 'Patrón de sentadilla', kind: 'main', lift: 'sentadilla', sets: 4, repMin: 5, repMax: 8, rir: '1–2', restSec: 180, inc: 2, barbell: true, superset: 'A', muscles: { cuadriceps: 1, gluteo: 0.5, erectores: 0.5 } }),
+      ex({ id: 'd2-rumano', name: 'Peso muerto rumano', kind: 'main', lift: 'rumano', sets: 3, repMin: 6, repMax: 10, rir: '1–2', restSec: 150, inc: 2, barbell: true, superset: 'A', muscles: { isquios: 1, gluteo: 0.5, erectores: 0.5 } }),
+      ex({ id: 'd2-extcuad', name: 'Extensiones de cuádriceps', kind: 'acc', sets: 4, repMin: 8, repMax: 12, rir: '1–2', restSec: 60, inc: 2.5, superset: 'B', muscles: { cuadriceps: 1 } }),
+      ex({ id: 'd2-femoral', name: 'Curl femoral sentado', kind: 'acc', sets: 4, repMin: 8, repMax: 12, rir: '0–1', restSec: 60, inc: 2.5, superset: 'B', muscles: { isquios: 1 } }),
+      ex({ id: 'd2-gemelos', name: 'Gemelos', kind: 'acc', sets: 6, repMin: 8, repMax: 12, rir: '0–1', restSec: 60, inc: 5, superset: 'C', muscles: { gemelos: 1 } }),
+      ex({ id: 'd2-abdomen', name: 'Abdomen', kind: 'acc', sets: 4, repMin: 8, repMax: 15, rir: '0–1', restSec: 60, inc: 2.5, superset: 'C', muscles: { abdomen: 1 } }),
     ],
   },
   {
@@ -41,13 +43,16 @@ export const DAYS: DayDef[] = [
     short: 'Full Body',
     offset: 4,
     exercises: [
-      ex({ id: 'd3-inclinado', name: 'Press inclinado', kind: 'acc', sets: 3, repMin: 6, repMax: 10, rir: '1–2', restSec: 150, inc: 2.5, muscles: { pecho: 1, deltAnt: 0.5, triceps: 0.5 } }),
-      ex({ id: 'd3-neutras', name: 'Dominadas', kind: 'acc', sets: 3, repMin: 6, repMax: 10, rir: '1–2', restSec: 150, inc: 2.5, bodyweight: true, muscles: { dorsal: 1, espaldaAlta: 0.5, biceps: 0.5 } }),
-      ex({ id: 'd3-hack', name: 'Sentadilla pendular', kind: 'acc', sets: 3, repMin: 8, repMax: 10, rir: '1–2', restSec: 120, inc: 5, note: 'Sustituye a la sentadilla búlgara', superset: 'B', muscles: { cuadriceps: 1, gluteo: 0.5 } }),
-      ex({ id: 'd3-femoral', name: 'Curl femoral', kind: 'acc', sets: 3, repMin: 8, repMax: 12, rir: '0–1', restSec: 90, inc: 2.5, superset: 'B', muscles: { isquios: 1 } }),
-      ex({ id: 'd3-plano', name: 'Press plano', kind: 'acc', sets: 3, repMin: 6, repMax: 10, rir: '1–2', restSec: 120, inc: 2.5, note: 'Sustituye a los fondos', muscles: { pecho: 1, deltAnt: 0.5, triceps: 0.5 } }),
-      ex({ id: 'd3-biceps', name: 'Curl de bíceps', kind: 'acc', sets: 3, repMin: 8, repMax: 12, rir: '0–1', restSec: 90, inc: 1, superset: 'C', muscles: { biceps: 1 } }),
-      ex({ id: 'd3-laterales', name: 'Elevaciones laterales', kind: 'acc', sets: 3, repMin: 10, repMax: 15, rir: '0–1', restSec: 90, inc: 1, superset: 'C', muscles: { deltLat: 1 } }),
+      ex({ id: 'd3-inclinado', name: 'Press inclinado', kind: 'acc', sets: 4, repMin: 6, repMax: 10, rir: '1–2', restSec: 60, inc: 2.5, superset: 'A', muscles: { pecho: 1, deltAnt: 0.5, triceps: 0.5 } }),
+      ex({ id: 'd3-neutras', name: 'Dominadas', kind: 'acc', sets: 4, repMin: 6, repMax: 10, rir: '1–2', restSec: 60, inc: 2.5, bodyweight: true, superset: 'A', muscles: { dorsal: 1, espaldaAlta: 0.5, biceps: 0.5 } }),
+      ex({ id: 'd3-plano', name: 'Press plano', kind: 'acc', sets: 4, repMin: 6, repMax: 10, rir: '1–2', restSec: 60, inc: 2.5, note: 'Sustituye a los fondos', superset: 'B', muscles: { pecho: 1, deltAnt: 0.5, triceps: 0.5 } }),
+      ex({ id: 'd3-remo', name: 'Remo en máquina', kind: 'acc', sets: 4, repMin: 8, repMax: 12, rir: '1–2', restSec: 60, inc: 2.5, superset: 'B', muscles: { espaldaAlta: 1, dorsal: 0.5, deltPost: 0.5, biceps: 0.5 } }),
+      ex({ id: 'd3-hack', name: 'Sentadilla pendular', kind: 'acc', sets: 4, repMin: 8, repMax: 10, rir: '1–2', restSec: 60, inc: 5, note: 'Sustituye a la sentadilla búlgara', superset: 'C', muscles: { cuadriceps: 1, gluteo: 0.5 } }),
+      ex({ id: 'd3-femoral', name: 'Curl femoral', kind: 'acc', sets: 4, repMin: 8, repMax: 12, rir: '0–1', restSec: 60, inc: 2.5, superset: 'C', muscles: { isquios: 1 } }),
+      ex({ id: 'd3-biceps', name: 'Curl de bíceps', kind: 'acc', sets: 3, repMin: 8, repMax: 12, rir: '0–1', restSec: 60, inc: 1, superset: 'D', muscles: { biceps: 1 } }),
+      ex({ id: 'd3-triceps', name: 'Extensión de tríceps en polea', kind: 'acc', sets: 3, repMin: 10, repMax: 15, rir: '0–1', restSec: 60, inc: 2.5, superset: 'D', muscles: { triceps: 1 } }),
+      ex({ id: 'd3-laterales', name: 'Elevaciones laterales', kind: 'acc', sets: 4, repMin: 10, repMax: 15, rir: '0–1', restSec: 60, inc: 1, superset: 'E', muscles: { deltLat: 1 } }),
+      ex({ id: 'd3-facepull', name: 'Face pull', kind: 'acc', sets: 3, repMin: 12, repMax: 15, rir: '0–1', restSec: 60, inc: 2.5, superset: 'E', muscles: { deltPost: 1, espaldaAlta: 0.5 } }),
     ],
   },
 ];
@@ -62,6 +67,11 @@ export const ALTS: Record<string, { name: string; bw?: boolean }[]> = {
   'd1-militar': [{ name: 'Press militar con mancuernas' }, { name: 'Press de hombro en máquina' }, { name: 'Press militar en multipower' }],
   'd1-remoT': [{ name: 'Remo con barra' }, { name: 'Remo en máquina' }, { name: 'Remo con mancuerna' }, { name: 'Remo en polea baja' }],
   'd1-laterales': [{ name: 'Elevaciones laterales en polea' }, { name: 'Elevaciones laterales en máquina' }],
+  'd1-facepull': [{ name: 'Pájaros con mancuernas' }, { name: 'Contractora inversa (pec deck)' }],
+  'd1-biceps': [{ name: 'Curl con barra' }, { name: 'Curl con mancuernas' }, { name: 'Curl en polea' }],
+  'd3-remo': [{ name: 'Remo en polea baja' }, { name: 'Remo con mancuerna' }, { name: 'Remo con barra' }],
+  'd3-triceps': [{ name: 'Press francés' }, { name: 'Extensión de tríceps por encima de la cabeza' }, { name: 'Fondos', bw: true }],
+  'd3-facepull': [{ name: 'Pájaros con mancuernas' }, { name: 'Contractora inversa (pec deck)' }],
   'd1-triceps': [{ name: 'Extensión de tríceps en polea' }, { name: 'Press francés' }, { name: 'Extensión de tríceps por encima de la cabeza' }],
   'd2-sentadilla': [{ name: 'Sentadilla en multipower' }, { name: 'Sentadilla hack' }, { name: 'Sentadilla pendular' }, { name: 'Prensa' }],
   'd2-rumano': [{ name: 'Peso muerto rumano con mancuernas' }, { name: 'Peso muerto rumano en multipower' }, { name: 'Hiperextensiones' }],
@@ -79,7 +89,7 @@ export const ALTS: Record<string, { name: string; bw?: boolean }[]> = {
 };
 
 /** Ejercicios que son el mismo en días distintos (comparten notas y récords). */
-const SAME_AS: Record<string, string> = { 'd3-laterales': 'd1-laterales' };
+const SAME_AS: Record<string, string> = { 'd3-laterales': 'd1-laterales', 'd3-facepull': 'd1-facepull', 'd1-biceps': 'd3-biceps' };
 export const exKey = (exId: string) => SAME_AS[exId] ?? exId;
 /** Clave para notas, récords y «la última vez»: un ejercicio sustituido va por su propio nombre. */
 export const recKey = (e: { exId: string; name: string; swap?: unknown }) => (e.swap ? `alt:${e.name}` : exKey(e.exId));
@@ -140,6 +150,7 @@ export const liftDef = (lift: LiftId) => DAYS.flatMap((d) => d.exercises).find((
 /* ------------------------------------------------------------------ */
 
 export const TOTAL_WEEKS = 17;
+
 export type Phase = 'calibracion' | 'acumulacion' | 'intensificacion' | 'realizacion' | 'descarga';
 export const PHASE_LABEL: Record<Phase, string> = {
   calibracion: 'Calibración',
@@ -173,19 +184,34 @@ export interface WeekInfo {
   week: number;
   wave: number | null; // 0..3
   phase: Phase;
+  /** 2 = segunda semana de acumulación de la ola. */
+  round?: number;
   label: string; // "Ola 10s · Acumulación"
 }
 
+type Slot = [wave: number, phase: Phase, round?: number];
+/**
+ * Calendario del ciclo (semana 1 = calibración). Descarga cada 8 semanas (semanas 9 y 17):
+ * las olas de 8s y de 3s tienen dos semanas de acumulación.
+ */
+const SCHEDULE: Slot[] = [
+  [0, 'acumulacion'], [0, 'intensificacion'], [0, 'realizacion'], // 2–4 · 10s
+  [1, 'acumulacion'], [1, 'acumulacion', 2], [1, 'intensificacion'], [1, 'realizacion'], // 5–8 · 8s
+  [1, 'descarga'], // 9
+  [2, 'acumulacion'], [2, 'intensificacion'], [2, 'realizacion'], // 10–12 · 5s
+  [3, 'acumulacion'], [3, 'acumulacion', 2], [3, 'intensificacion'], [3, 'realizacion'], // 13–16 · 3s
+  [3, 'descarga'], // 17
+];
+
 export function weekInfo(week: number): WeekInfo {
   if (week <= 1) return { week: 1, wave: null, phase: 'calibracion', label: 'Calibración' };
-  const w = week - 2;
-  const wave = Math.min(3, Math.floor(w / 4));
-  const phase = (['acumulacion', 'intensificacion', 'realizacion', 'descarga'] as Phase[])[w % 4];
-  return { week, wave, phase, label: `Ola de ${WAVES[wave].reps}s · ${PHASE_LABEL[phase]}` };
+  const [wave, phase, round] = SCHEDULE[Math.min(SCHEDULE.length, week - 1) - 1];
+  const label = phase === 'descarga' ? 'Semana de descarga' : `Ola de ${WAVES[wave].reps}s · ${PHASE_LABEL[phase]}${round ? ` ${round}` : ''}`;
+  return { week, wave, phase, round, label };
 }
 
-/** Semana de realización (AMRAP) de cada ola: 4, 8, 12, 16. */
-export const realizationWeek = (wave: number) => 2 + wave * 4 + 2;
+/** Semana de realización (AMRAP) de cada ola: 4, 8, 12 y 16. */
+export const realizationWeek = (wave: number) => SCHEDULE.findIndex(([w, p]) => w === wave && p === 'realizacion') + 2;
 
 /* ------------------------------------------------------------------ */
 /* Calendario fijo (lunes, miércoles y viernes)                         */
@@ -372,6 +398,10 @@ export function loadPhrase(kg: number, bodyweight?: boolean): string {
   return `asistidas con ${n(-kg)} kg`;
 }
 
+/** Semana de AMRAP: series de volumen después de la AMRAP, a un 10 % menos del TM. */
+export const VOLUME_SETS = 2;
+const VOLUME_DROP = 0.1;
+
 /** Calentamiento con la barra antes de las series de trabajo (solo ejercicios con barra). */
 function warmups(def: ExerciseDef, first: number, cfg: ProgramConfig): GymSet[] {
   if (!def.barbell || first < cfg.barWeight + 15) return [];
@@ -425,7 +455,8 @@ function mainExercise(def: ExerciseDef, week: number, sessions: GymSession[], cf
   const plusText = 'En la serie «+» haz todas las reps que puedas dejando 1–2 en reserva.';
 
   if (info.phase === 'acumulacion') {
-    const w = at(W.acc.pct);
+    // Segunda semana de acumulación: un 2,5 % más de carga.
+    const w = at(W.acc.pct + (info.round === 2 ? 0.025 : 0));
     const sets = [
       ...warmups(def, w, cfg),
       ...Array.from({ length: W.acc.n }, () => mk('work', { targetWeight: w, targetReps: W.reps, restSec: def.restSec })),
@@ -448,12 +479,18 @@ function mainExercise(def: ExerciseDef, week: number, sessions: GymSession[], cf
   if (info.phase === 'realizacion') {
     const ramp = W.real.ramp.map(([r, p]) => mk('approach', { targetWeight: at(p), targetReps: r, restSec: p >= 0.75 ? 120 : 90 }));
     const w = at(W.real.pct);
-    const sets = [...warmups(def, at(W.real.ramp[0][1]), cfg), ...ramp, mk('amrap', { targetWeight: w, targetReps: W.reps, targetRir: '1', restSec: def.restSec })];
+    const vol = at(W.real.pct - VOLUME_DROP);
+    const sets = [
+      ...warmups(def, at(W.real.ramp[0][1]), cfg),
+      ...ramp,
+      mk('amrap', { targetWeight: w, targetReps: W.reps, targetRir: '1', restSec: def.restSec }),
+      ...Array.from({ length: VOLUME_SETS }, () => mk('work', { targetWeight: vol, targetReps: W.reps, targetRir: '2', restSec: def.restSec })),
+    ];
     const txt = W.real.ramp.map(([r, p]) => `1×${r} ${L(at(p))}`).join(' · ');
     return {
       ...base,
       phase: 'realizacion',
-      instructions: `${txt} · 1×${W.reps}+ ${L(w)}. Las primeras series son de aproximación. En la última haz todas las reps que puedas con buena técnica (deja 1 en reserva).`,
+      instructions: `${txt} · 1×${W.reps}+ ${L(w)} · ${VOLUME_SETS}×${W.reps} ${L(vol)}. Las primeras series son de aproximación. En la AMRAP haz todas las reps que puedas con buena técnica (deja 1 en reserva); después, ${VOLUME_SETS} series de volumen.`,
       sets,
     };
   }
@@ -503,17 +540,18 @@ export function supersetBlocks(exercises: { superset?: string }[]): number[][] {
   return out.filter((b) => b.length > 1);
 }
 
-/** Superseries: se alternan las series de los ejercicios del bloque con 1 min de descanso después de cada serie. */
+/** Superseries antagonistas: se alternan las series de los ejercicios del bloque con 1 min de descanso después de cada serie. */
 function applySupersets(list: GymExerciseLog[]): GymExerciseLog[] {
   const defs = DAYS.flatMap((d) => d.exercises);
   for (const e of list) e.superset = defs.find((d) => d.id === e.exId)?.superset;
   for (const block of supersetBlocks(list)) {
-    for (const i of block) for (const st of list[i].sets) st.restSec = SUPERSET_REST;
+    // Los calentamientos se hacen antes, cada uno con su descanso; el resto, alternando con 1 min.
+    for (const i of block) for (const st of list[i].sets) if (st.kind !== 'warmup') st.restSec = SUPERSET_REST;
     const names = block.map((i) => list[i].name);
     for (const i of block) {
       const others = names.filter((n) => n !== list[i].name);
       const with_ = others.length === 1 ? others[0] : `${others.slice(0, -1).join(', ')} y ${others[others.length - 1]}`;
-      list[i].instructions = `Superserie con ${with_.toLowerCase()}: alterna una serie de cada uno, descansando 1 min después de cada serie. ${list[i].instructions}`;
+      list[i].instructions = `Superserie con ${with_}: alterna una serie de cada uno, descansando 1 min después de cada serie${list[i].sets.some((x) => x.kind === 'warmup') ? ' (los calentamientos, antes)' : ''}. ${list[i].instructions}`;
     }
   }
   return list;
@@ -562,7 +600,7 @@ export function weeklySets(week: number): Record<string, number> {
               : info.phase === 'intensificacion'
                 ? W.int.n + 1
                 : info.phase === 'realizacion'
-                  ? 1
+                  ? 1 + VOLUME_SETS
                   : DELOAD.length;
       } else if (info.phase === 'descarga') n = Math.ceil(e.sets / 2);
       for (const [m, f] of Object.entries(e.muscles)) out[m] = (out[m] ?? 0) + n * (f ?? 0);
