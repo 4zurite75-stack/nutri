@@ -359,7 +359,7 @@ const sid = () => `s${Date.now().toString(36)}${(seq++).toString(36)}`;
 
 function mk(kind: SetKind, p: Partial<GymSet> & { restSec: number }): GymSet {
   const ask = p.ask ?? {
-    weight: kind === 'top' || kind === 'acc' || kind === 'backoff',
+    weight: kind !== 'warmup',
     reps: kind !== 'warmup' && kind !== 'approach' && kind !== 'deload',
     rir: kind === 'top',
   };
@@ -495,7 +495,7 @@ function mainExercise(def: ExerciseDef, week: number, sessions: GymSession[], cf
     };
   }
   // Descarga
-  const sets = DELOAD.map(([r, p]) => mk('deload', { targetWeight: at(p), targetReps: r, restSec: 90, ask: { weight: false, reps: false, rir: false } }));
+  const sets = DELOAD.map(([r, p]) => mk('deload', { targetWeight: at(p), targetReps: r, restSec: 90, ask: { weight: true, reps: false, rir: false } }));
   return { ...base, phase: 'descarga', instructions: `${DELOAD.map(([r, p]) => `1×${r} ${L(at(p))}`).join(' · ')}. Semana de descarga.`, sets };
 }
 

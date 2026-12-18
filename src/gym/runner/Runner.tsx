@@ -81,6 +81,8 @@ function SetView({ session, cfg }: { session: GymSession; cfg: ProgramConfig }) 
   const s = e.sets[si];
   const def = defOf(e);
   const target = effectiveTarget(e, s, cfg);
+  // Apuntas el peso de todas las series (salvo calentamientos): viene puesto el objetivo, cámbialo si usaste otro.
+  const askWeight = s.ask.weight || s.kind !== 'warmup';
   const prevWeight = [...e.sets.slice(0, si)].reverse().find((x) => x.weight != null)?.weight ?? null;
   const [weight, setWeight] = useState<number | null>(null);
   const [reps, setReps] = useState<number | null>(null);
@@ -93,7 +95,7 @@ function SetView({ session, cfg }: { session: GymSession; cfg: ProgramConfig }) 
   const prevEx = useMemo(() => (sessions ? previousFor(sessions, session, ei) : null), [sessions, session, ei]);
 
   useEffect(() => {
-    setWeight(s.weight ?? target ?? (s.ask.weight ? prevWeight : null));
+    setWeight(s.weight ?? target ?? (askWeight ? prevWeight : null));
     setReps(s.reps ?? s.targetReps);
     setRir(s.rir ?? (s.kind === 'top' ? 2 : null));
     setShowInfo(false);
@@ -105,12 +107,12 @@ function SetView({ session, cfg }: { session: GymSession; cfg: ProgramConfig }) 
   // Superserie: ejercicios del bloque (se alternan serie a serie).
   const block = e.superset ? supersetBlocks(session.exercises).find((b) => b.includes(ei)) : undefined;
   const weightStep = e.kind === 'acc' && def ? Math.max(def.inc, 1) : cfg.rounding;
-  const plates = platesText(e, s.ask.weight ? weight : target, cfg);
+  const plates = platesText(e, askWeight ? weight : target, cfg);
   const total = session.exercises.length;
 
   const complete = () => {
     armAlarm();
-    const askW = s.ask.weight || otherWeight;
+    const askW = askWeight || otherWeight;
     if (askW && weight == null) return toast(e.bodyweight ? 'Escribe el lastre (0 si es sin lastre)' : 'Escribe el peso que has usado');
     if (s.ask.reps && (reps == null || reps < 0)) return toast('Escribe las repeticiones');
     const now = Date.now();
@@ -202,7 +204,7 @@ function SetView({ session, cfg }: { session: GymSession; cfg: ProgramConfig }) 
           {prevEx && (
             <div className="rset__prev">
               <span className="rset__prev-k">
-                <History size={14} /> {prevEx.exact ? 'Semana equivalente anterior' : 'La última vez'} · sem. {prevEx.session.week}, {prevEx.label}
+                <History size={14} /> {prevEx.exact ? 'Lo que apuntaste la semana equivalente' : 'Lo que apuntaste la última vez'} · sem. {prevEx.session.week}, {prevEx.label}
               </span>
               <b>{setsSummary(prevEx.exercise)}</b>
             </div>
@@ -246,9 +248,9 @@ function SetView({ session, cfg }: { session: GymSession; cfg: ProgramConfig }) 
         )}
       </div>
 
-      {(s.ask.weight || s.ask.reps || s.ask.rir || otherWeight) && (
+      {(askWeight || s.ask.reps || s.ask.rir || otherWeight) && (
         <div className="rset__inputs">
-          {(s.ask.weight || otherWeight) && (
+          {(askWeight || otherWeight) && (
             <BigNumber
               label={e.bodyweight ? 'Lastre (kg) · negativo = asistida' : 'Peso (kg)'}
               value={weight}
@@ -266,7 +268,7 @@ function SetView({ session, cfg }: { session: GymSession; cfg: ProgramConfig }) 
         <button className="btn btn--primary btn--block btn--lg" onClick={complete}>
           Serie hecha
         </button>
-        {!s.ask.weight && !otherWeight && target != null && (
+        {!askWeight && !otherWeight && target != null && (
           <button className="link-btn rset__other" onClick={() => setOtherWeight(true)}>
             He usado otro peso
           </button>
