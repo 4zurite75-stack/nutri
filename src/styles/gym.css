@@ -1622,3 +1622,24 @@ html.rest-flash .runner::after {
   font-size: 13px;
   color: var(--text-2);
 }
+
+/* ---------- Semana equivalente anterior (en «Qué hacer») ---------- */
+.rset__prev {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 0.5px solid var(--sep);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.rset__prev-k {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--text-2);
+}
+.rset__prev b {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}

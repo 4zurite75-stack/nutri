@@ -9,28 +9,67 @@ export function phaseText(week: number) {
 }
 
 /* ------------------------------------------------------------------ */
-/* «La última vez»: la misma semana de la ola anterior                  */
+/* «La última vez»: la semana equivalente anterior                       */
 /* ------------------------------------------------------------------ */
 
+const hasDone = (e: GymExerciseLog | undefined) => !!e && e.sets.some((x) => x.done && x.kind !== 'warmup');
+const findEx = (s: GymSession, e: GymExerciseLog) =>
+  s.exercises.find((x) => x.exId === e.exId && recKey(x) === recKey(e)) ?? s.exercises.find((x) => recKey(x) === recKey(e));
+
+export interface PrevRef {
+  session: GymSession;
+  exercise: GymExerciseLog;
+  /** true = semana equivalente (misma fase); false = simplemente la última vez que lo hiciste. */
+  exact: boolean;
+  label: string;
+}
+
 /**
- * Sesión comparable: mismo día y misma fase de la ola anterior (AMRAP con AMRAP, descarga con descarga…).
- * Si esa no se hizo, la de la ola de antes. En la primera ola no hay con qué comparar.
+ * Lo que hiciste en este ejercicio la semana equivalente anterior: misma fase de la ola anterior
+ * (AMRAP con AMRAP, acumulación con acumulación…). Si no hay (p. ej. en la primera ola), la última vez que lo hiciste.
  */
-export function comparableSession(sessions: GymSession[], cur: GymSession): GymSession | null {
+export function previousFor(sessions: GymSession[], cur: GymSession, ei: number): PrevRef | null {
+  const e = cur.exercises[ei];
+  if (!e) return null;
+  const done = sessions.filter((x) => x.status === 'done' && x.id !== cur.id && x.week <= cur.week);
   const ci = weekInfo(cur.week);
-  for (let w = cur.week - 1; w >= 2; w--) {
-    const wi = weekInfo(w);
-    if (wi.phase !== ci.phase || (wi.round ?? 1) !== (ci.round ?? 1) || wi.wave === ci.wave) continue;
-    const s = sessions.find((x) => x.status === 'done' && x.id !== cur.id && x.week === w && x.dayId === cur.dayId);
-    if (s) return s;
+  const at = (w: number) => done.find((x) => x.week === w && x.dayId === cur.dayId && hasDone(findEx(x, e)));
+  const ref = (s: GymSession, exact: boolean): PrevRef => ({ session: s, exercise: findEx(s, e)!, exact, label: phaseText(s.week) });
+  if (ci.phase !== 'calibracion') {
+    // 1) misma fase (y misma semana de acumulación) en una ola anterior
+    for (let w = cur.week - 1; w >= 2; w--) {
+      const wi = weekInfo(w);
+      if (wi.phase === ci.phase && (wi.round ?? 1) === (ci.round ?? 1) && wi.wave !== ci.wave && at(w)) return ref(at(w)!, true);
+    }
+    // 2) misma fase, la más reciente
+    for (let w = cur.week - 1; w >= 2; w--) if (weekInfo(w).phase === ci.phase && at(w)) return ref(at(w)!, true);
   }
-  return null;
+  // 3) la última vez que hiciste este ejercicio
+  const last = done.filter((x) => hasDone(findEx(x, e))).sort((a, b) => b.startedAt - a.startedAt)[0];
+  return last ? ref(last, false) : null;
+}
+
+const n = (x: number) => (Math.round(x * 100) / 100).toString().replace('.', ',');
+const loadOf = (w: number | null, bw?: boolean) => (w == null ? '—' : !bw ? `${n(w)} kg` : w > 0 ? `+${n(w)} kg` : w === 0 ? 'peso corporal' : `asistida ${n(-w)} kg`);
+
+/** Resumen de las series hechas: «55 kg × 10, 10, 10, 10, 12 · 60 kg × 8». */
+export function setsSummary(e: GymExerciseLog): string {
+  const groups: { w: number | null; reps: string[] }[] = [];
+  for (const st of e.sets) {
+    if (!st.done || st.kind === 'warmup' || st.reps == null) continue;
+    const r = `${st.reps}${st.kind === 'amrap' || st.kind === 'plus' ? '+' : ''}`;
+    const last = groups[groups.length - 1];
+    if (last && last.w === st.weight) last.reps.push(r);
+    else groups.push({ w: st.weight, reps: [r] });
+  }
+  return groups.map((g) => `${loadOf(g.w, e.bodyweight)} × ${g.reps.join(', ')}`).join(' · ');
 }
 
 export interface LastTime {
   week: number;
   date: number;
   label: string;
+  exact: boolean;
   weight: number | null;
   reps: number;
   rir: number | null;
@@ -39,16 +78,16 @@ export interface LastTime {
 const ordinal = (e: GymExerciseLog, si: number) => e.sets.slice(0, si).filter((x) => x.kind === e.sets[si].kind).length;
 
 export function lastTimeFor(sessions: GymSession[], cur: GymSession, ei: number, si: number): LastTime | null {
-  const prev = comparableSession(sessions, cur);
+  const prev = previousFor(sessions, cur, ei);
   if (!prev) return null;
   const e = cur.exercises[ei];
-  const pe = prev.exercises.find((x) => x.exId === e.exId && recKey(x) === recKey(e)) ?? prev.exercises.find((x) => recKey(x) === recKey(e));
-  if (!pe) return null;
   const kind = e.sets[si].kind;
-  const same = pe.sets.filter((x) => x.kind === kind);
-  const pick = same[ordinal(e, si)] ?? same[same.length - 1];
-  if (!pick || !pick.done || pick.reps == null) return null;
-  return { week: prev.week, date: prev.startedAt, label: phaseText(prev.week), weight: pick.weight, reps: pick.reps, rir: pick.rir };
+  // En la semana equivalente se compara serie con serie del mismo tipo; si no, con la mejor serie de trabajo.
+  const same = prev.exercise.sets.filter((x) => x.kind === kind && x.done && x.reps != null);
+  const work = prev.exercise.sets.filter((x) => x.kind !== 'warmup' && x.done && x.reps != null);
+  const pick = same[ordinal(e, si)] ?? same[same.length - 1] ?? (kind === 'warmup' ? undefined : work[Math.min(ordinal(e, si), work.length - 1)]);
+  if (!pick) return null;
+  return { week: prev.session.week, date: prev.session.startedAt, label: prev.label, exact: prev.exact, weight: pick.weight, reps: pick.reps!, rir: pick.rir };
 }
 
 /* ------------------------------------------------------------------ */

@@ -5,7 +5,7 @@ import { useGym } from '../store';
 import { getSettings, useSettings } from '../../state/settings';
 import { db } from '../../db/db';
 import { ALTS, DAY, effectiveTarget, fmtLoad, recKey, swapExercise, oneRM, trainingMaxes, weekInfo, WAVES } from '../program';
-import { lastTimeFor, records, setE1RM } from '../history';
+import { lastTimeFor, previousFor, records, setE1RM, setsSummary } from '../history';
 import { useGymSessions } from '../store';
 import type { GymExerciseLog, GymSession, GymSet, ProgramConfig } from '../types';
 import { setLabel, repsText, loadText, setHowTo, platesText } from './labels';
@@ -90,6 +90,7 @@ function SetView({ session, cfg }: { session: GymSession; cfg: ProgramConfig }) 
   const [customSwap, setCustomSwap] = useState(false);
   const sessions = useGymSessions();
   const last = useMemo(() => (sessions ? lastTimeFor(sessions, session, ei, si) : null), [sessions, session, ei, si]);
+  const prevEx = useMemo(() => (sessions ? previousFor(sessions, session, ei) : null), [sessions, session, ei]);
 
   useEffect(() => {
     setWeight(s.weight ?? target ?? (s.ask.weight ? prevWeight : null));
@@ -198,6 +199,14 @@ function SetView({ session, cfg }: { session: GymSession; cfg: ProgramConfig }) 
         <div className="rset__what">
           <span className="rset__what-k">Qué hacer</span>
           <p>{e.instructions}</p>
+          {prevEx && (
+            <div className="rset__prev">
+              <span className="rset__prev-k">
+                <History size={14} /> {prevEx.exact ? 'Semana equivalente anterior' : 'La última vez'} · sem. {prevEx.session.week}, {prevEx.label}
+              </span>
+              <b>{setsSummary(prevEx.exercise)}</b>
+            </div>
+          )}
         </div>
       )}
       {(firstOfExercise || showInfo) && <PastNotes recKey={recKey(e)} currentId={session.id} />}
@@ -227,7 +236,7 @@ function SetView({ session, cfg }: { session: GymSession; cfg: ProgramConfig }) 
           <div className="rset__last">
             <History size={15} />
             <span>
-              La última vez <small>· sem. {last.week}, {last.label}</small>
+              {last.exact ? 'Semana equivalente' : 'La última vez'} <small>· sem. {last.week}, {last.label}</small>
             </span>
             <b>
               {fmtLoad(last.weight, e.bodyweight) || '—'} × {last.reps}
