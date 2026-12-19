@@ -34,7 +34,6 @@ export function setLabel(e: GymExerciseLog, i: number): string {
 }
 
 export function repsText(e: GymExerciseLog, s: GymSet): string {
-  if (s.kind === 'plus' || s.kind === 'amrap') return `${s.targetReps}+ reps`;
   if (s.targetRepsMax && s.targetRepsMax !== s.targetReps) return `${s.targetReps}–${s.targetRepsMax} reps`;
   if (s.targetReps == null) return `${e.repMin}–${e.repMax} reps`;
   return `${s.targetReps} reps`;
@@ -51,7 +50,7 @@ export function loadText(e: GymExerciseLog, s: GymSet, cfg: ProgramConfig): stri
 }
 
 /** Lo que hay que hacer en esta serie, en una frase. */
-export function setHowTo(e: GymExerciseLog, s: GymSet, inc?: number): string {
+export function setHowTo(e: GymExerciseLog, s: GymSet): string {
   switch (s.kind) {
     case 'warmup':
       return e.phase === 'calibracion'
@@ -64,15 +63,19 @@ export function setHowTo(e: GymExerciseLog, s: GymSet, inc?: number): string {
     case 'backoff':
       return e.bodyweight ? 'Misma carga que la serie top. Apunta las reps.' : 'Con un 10 % menos de peso que la serie top. Apunta las reps.';
     case 'work':
-      return `Haz exactamente ${s.targetReps} reps con buena técnica.`;
+      return s.targetRir != null
+        ? `Haz exactamente ${s.targetReps} reps: según tu 1RM te quedarán ${s.targetRir === '5+' ? 'más de 5' : s.targetRir} en reserva (RIR ${s.targetRir}).`
+        : `Haz exactamente ${s.targetReps} reps con buena técnica.`;
     case 'plus':
-      return 'Todas las reps que puedas dejando 1–2 en reserva. Apunta cuántas hiciste.';
+      return `Haz ${s.targetReps} reps: según tu 1RM es lo que te deja 1 en reserva (RIR 1). Apunta las que hagas.`;
     case 'amrap':
-      return 'Todas las reps que puedas con buena técnica, dejando 1 en reserva. Este resultado ajusta tu Training Max.';
+      return `Haz ${s.targetReps} reps dejando 1 en reserva (RIR 1), según tu 1RM. Esta serie ajusta tu Training Max: si con buena técnica te salen más, hazlas y apúntalas.`;
     case 'deload':
-      return 'Semana de descarga: ligero y con técnica perfecta.';
+      return `Semana de descarga: ${s.targetReps} reps ligeras${s.targetRir != null ? ` (te quedarán ${s.targetRir} en reserva)` : ''}, con técnica perfecta.`;
     case 'acc':
-      return `Llega a ${e.repMin}–${e.repMax} reps dejando ${s.targetRir} en reserva.${inc ? ` Si llegas a ${e.repMax} en todas las series, la próxima vez subirá ${fmtKg(inc)} kg.` : ''}`;
+      return s.targetRepsMax == null && s.targetWeight != null
+        ? `Haz exactamente ${s.targetReps} reps con este peso: según tu 1RM te debe quedar ${s.targetRir} en reserva (RIR ${s.targetRir}). Apunta el RIR real: si te sobran reps, la próxima vez sube.`
+        : `Elige un peso con el que hagas ${e.repMin}–${e.repMax} reps dejando ${s.targetRir} en reserva (RIR ${s.targetRir}). La próxima vez te diré el peso y las reps exactas.`;
   }
 }
 

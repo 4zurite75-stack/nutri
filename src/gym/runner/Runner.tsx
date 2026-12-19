@@ -97,7 +97,7 @@ function SetView({ session, cfg }: { session: GymSession; cfg: ProgramConfig }) 
   useEffect(() => {
     setWeight(s.weight ?? target ?? (askWeight ? prevWeight : null));
     setReps(s.reps ?? s.targetReps);
-    setRir(s.rir ?? (s.kind === 'top' ? 2 : null));
+    setRir(s.rir ?? (s.kind === 'top' ? 2 : s.ask.rir && s.targetRir != null ? parseInt(s.targetRir, 10) || 0 : null));
     setShowInfo(false);
     setOtherWeight(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -230,10 +230,10 @@ function SetView({ session, cfg }: { session: GymSession; cfg: ProgramConfig }) 
         <div className="rset__target">
           <b>{loadText(e, s, cfg)}</b>
           <span>× {repsText(e, s)}</span>
-          {s.targetRir && s.kind !== 'amrap' && s.kind !== 'plus' && <small>RIR {s.targetRir}</small>}
+          {s.targetRir && <small>RIR {s.targetRir}</small>}
         </div>
         {plates && <div className="rset__plates">{plates}</div>}
-        <p className="rset__how">{setHowTo(e, s, e.kind === 'acc' && e.phase !== 'descarga' ? def?.inc : undefined)}</p>
+        <p className="rset__how">{setHowTo(e, s)}</p>
         {last && (
           <div className="rset__last">
             <History size={15} />

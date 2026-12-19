@@ -452,64 +452,119 @@ function mainExercise(def: ExerciseDef, week: number, sessions: GymSession[], cf
   const W = WAVES[wave];
   const tm = tms[wave]!;
   const at = (pct: number) => loadFor(lift, tm, pct, cfg);
-  const plusText = 'En la serie «+» haz todas las reps que puedas dejando 1–2 en reserva.';
+  // 1RM estimado de ahora (TM = 90 % del 1RM) y reps posibles con cada carga.
+  const rm = tm / cfg.tmPct;
+  const total = (w: number) => (def.bodyweight ? cfg.bodyWeight : 0) + w;
+  // Más de 5 en reserva se muestra como «5+» (lejos del fallo; la fórmula pierde precisión con tantas reps).
+  // Con cargas lejos del 1RM Epley se pasa: se usa la estimación más prudente (Epley o Brzycki).
+  const canDo = (w: number) => Math.min(maxReps(rm, total(w)), maxRepsBrzycki(rm, total(w)));
+  const rirAt = (w: number, reps: number) => {
+    const r = Math.max(0, canDo(w) - reps);
+    return r > 5 ? '5+' : String(r);
+  };
+  /** Reps de la serie «+» o AMRAP: las que te dejan 1 en reserva (entre el mínimo de la ola y +10). */
+  const topReps = (w: number) => Math.max(W.reps, Math.min(W.reps + 10, canDo(w) - 1));
+  const work = (w: number, n: number) => Array.from({ length: n }, () => mk('work', { targetWeight: w, targetReps: W.reps, targetRir: rirAt(w, W.reps), restSec: def.restSec }));
 
   if (info.phase === 'acumulacion') {
     // Segunda semana de acumulación: un 2,5 % más de carga.
     const w = at(W.acc.pct + (info.round === 2 ? 0.025 : 0));
-    const sets = [
-      ...warmups(def, w, cfg),
-      ...Array.from({ length: W.acc.n }, () => mk('work', { targetWeight: w, targetReps: W.reps, restSec: def.restSec })),
-      mk('plus', { targetWeight: w, targetReps: W.reps, restSec: def.restSec }),
-    ];
-    return { ...base, phase: 'acumulacion', instructions: `${W.acc.n}×${W.reps} + 1×${W.reps}+ ${L(w)}. ${plusText}`, sets };
+    const plus = topReps(w);
+    const sets = [...warmups(def, w, cfg), ...work(w, W.acc.n), mk('plus', { targetWeight: w, targetReps: plus, targetRir: '1', restSec: def.restSec })];
+    return { ...base, phase: 'acumulacion', instructions: `${W.acc.n}×${W.reps} (RIR ${rirAt(w, W.reps)}) + 1×${plus} (RIR 1) ${L(w)}.`, sets };
   }
   if (info.phase === 'intensificacion') {
     const w = at(W.int.pct);
+    const plus = topReps(w);
     const approach = W.int.approach.map(([r, p]) => mk('approach', { targetWeight: at(p), targetReps: r, restSec: 90 }));
     const sets = [
       ...warmups(def, at(W.int.approach[0][1]), cfg),
       ...approach,
-      ...Array.from({ length: W.int.n }, () => mk('work', { targetWeight: w, targetReps: W.reps, restSec: def.restSec })),
-      mk('plus', { targetWeight: w, targetReps: W.reps, restSec: def.restSec }),
+      ...work(w, W.int.n),
+      mk('plus', { targetWeight: w, targetReps: plus, targetRir: '1', restSec: def.restSec }),
     ];
     const txt = W.int.approach.map(([r, p]) => `1×${r} ${L(at(p))}`).join(' · ');
-    return { ...base, phase: 'intensificacion', instructions: `${txt} · ${W.int.n}×${W.reps} + 1×${W.reps}+ ${L(w)}. ${plusText}`, sets };
+    return { ...base, phase: 'intensificacion', instructions: `${txt} · ${W.int.n}×${W.reps} (RIR ${rirAt(w, W.reps)}) + 1×${plus} (RIR 1) ${L(w)}.`, sets };
   }
   if (info.phase === 'realizacion') {
     const ramp = W.real.ramp.map(([r, p]) => mk('approach', { targetWeight: at(p), targetReps: r, restSec: p >= 0.75 ? 120 : 90 }));
     const w = at(W.real.pct);
+    const goal = topReps(w);
     const vol = at(W.real.pct - VOLUME_DROP);
     const sets = [
       ...warmups(def, at(W.real.ramp[0][1]), cfg),
       ...ramp,
-      mk('amrap', { targetWeight: w, targetReps: W.reps, targetRir: '1', restSec: def.restSec }),
-      ...Array.from({ length: VOLUME_SETS }, () => mk('work', { targetWeight: vol, targetReps: W.reps, targetRir: '2', restSec: def.restSec })),
+      mk('amrap', { targetWeight: w, targetReps: goal, targetRir: '1', restSec: def.restSec }),
+      ...Array.from({ length: VOLUME_SETS }, () => mk('work', { targetWeight: vol, targetReps: W.reps, targetRir: rirAt(vol, W.reps), restSec: def.restSec })),
     ];
     const txt = W.real.ramp.map(([r, p]) => `1×${r} ${L(at(p))}`).join(' · ');
     return {
       ...base,
       phase: 'realizacion',
-      instructions: `${txt} · 1×${W.reps}+ ${L(w)} · ${VOLUME_SETS}×${W.reps} ${L(vol)}. Las primeras series son de aproximación. En la AMRAP haz todas las reps que puedas con buena técnica (deja 1 en reserva); después, ${VOLUME_SETS} series de volumen.`,
+      instructions: `${txt} · AMRAP: ${goal} reps (RIR 1) ${L(w)} · ${VOLUME_SETS}×${W.reps} (RIR ${rirAt(vol, W.reps)}) ${L(vol)}. Las primeras series son de aproximación.`,
       sets,
     };
   }
   // Descarga
-  const sets = DELOAD.map(([r, p]) => mk('deload', { targetWeight: at(p), targetReps: r, restSec: 90, ask: { weight: true, reps: false, rir: false } }));
+  const sets = DELOAD.map(([r, p]) => mk('deload', { targetWeight: at(p), targetReps: r, targetRir: rirAt(at(p), r), restSec: 90, ask: { weight: true, reps: false, rir: false } }));
   return { ...base, phase: 'descarga', instructions: `${DELOAD.map(([r, p]) => `1×${r} ${L(at(p))}`).join(' · ')}. Semana de descarga.`, sets };
 }
 
-function accExercise(def: ExerciseDef, week: number, sessions: GymSession[]): GymExerciseLog {
+/** Reps máximas posibles con una carga según el 1RM (Epley al revés). */
+export const maxReps = (oneRM: number, load: number) => (load <= 0 ? 99 : Math.max(0, Math.floor(30 * (oneRM / load - 1) + 1e-9)));
+
+/** Reps máximas según Brzycki (más prudente que Epley con muchas reps). */
+export const maxRepsBrzycki = (oneRM: number, load: number) => (load <= 0 ? 99 : Math.max(0, Math.floor(37 - (36 * load) / oneRM + 1e-9)));
+
+/** RIR único de un accesorio: aislamiento 1, multiarticulares 2 (el número alto del rango del Excel). */
+export const accRir = (def: ExerciseDef) => parseInt(def.rir.split(/[–-]/).pop()!, 10) || 1;
+
+/** 1RM estimado de un accesorio con la última sesión en que lo hiciste (sin contar cambios de ejercicio). */
+export function accOneRM(def: ExerciseDef, week: number, sessions: GymSession[], cfg: ProgramConfig): number | null {
+  const prev = doneSessions(sessions)
+    .filter((s) => s.week < week)
+    .sort((a, b) => b.week - a.week || b.startedAt - a.startedAt);
+  for (const s of prev) {
+    const e = s.exercises.find((x) => x.exId === def.id && !x.swap);
+    const sets = e?.sets.filter((x) => x.kind === 'acc' && x.done && x.weight != null && (x.reps ?? 0) > 0) ?? [];
+    if (!sets.length) continue;
+    const bw = def.bodyweight ? cfg.bodyWeight : 0;
+    // Sin redondear, para que hacer justo lo pedido mantenga el mismo 1RM.
+    return Math.max(...sets.map((x) => (bw + x.weight!) * (1 + (x.reps! + (x.rir ?? (parseInt(String(x.targetRir ?? '1'), 10) || 0))) / 30)));
+  }
+  return null;
+}
+
+/** Peso y reps exactas para un RIR: parte del peso previsto y lo ajusta para quedar dentro del rango de reps. */
+export function prescribe(rm: number, start: number, inc: number, min: number, max: number, rir: number, minLoad: number) {
+  let load = start;
+  let reps = maxReps(rm, load) - rir;
+  for (let i = 0; i < 30 && reps > max; i++) reps = maxReps(rm, (load += inc)) - rir;
+  for (let i = 0; i < 30 && reps < min && load - inc >= minLoad; i++) reps = maxReps(rm, (load -= inc)) - rir;
+  return { load: Math.round(load * 100) / 100, reps: Math.max(1, reps) };
+}
+
+function accExercise(def: ExerciseDef, week: number, sessions: GymSession[], cfg: ProgramConfig): GymExerciseLog {
   const info = weekInfo(week);
   const deload = info.phase === 'descarga';
   const target = accessoryTarget(def, week, sessions);
+  const rm = accOneRM(def, week, sessions, cfg);
   const n = deload ? Math.ceil(def.sets / 2) : def.sets;
-  const rir = deload ? '3' : def.rir;
-  const range = `${def.repMin}–${def.repMax}`;
-  const load = target ? fmtLoad(target.weight, def.bodyweight) : '';
-  const instructions = !target
-    ? `Elige un peso con el que hagas ${n} series de ${range} reps dejando ${rir} en reserva.`
-    : `${deload ? 'Descarga: ' : ''}${n} × ${range} reps · RIR ${rir} · ${load}${!deload && target.reason === 'sube' ? ` (sube ${fmtLoad(def.inc).replace(' kg', '')} kg: la última vez llegaste al tope en todas las series)` : ''}`;
+  const rir = deload ? 3 : accRir(def);
+  const bw = def.bodyweight ? cfg.bodyWeight : 0;
+  let weight: number | null = target?.weight ?? null;
+  let reps: number | null = null;
+  if (rm != null && weight != null) {
+    // Con el 1RM estimado: peso y reps exactas para ese RIR (en descarga, mismo peso y 3 en reserva).
+    const p = prescribe(rm, bw + weight, def.inc, def.repMin, def.repMax, accRir(def), bw - 40);
+    weight = Math.round((p.load - bw) * 100) / 100;
+    reps = deload ? Math.max(1, maxReps(rm, p.load) - rir) : p.reps;
+  }
+  const L = weight != null ? loadPhrase(weight, def.bodyweight) : '';
+  const instructions =
+    reps == null
+      ? `Elige un peso con el que hagas ${n} series de ${def.repMin}–${def.repMax} reps dejando ${rir} en reserva (RIR ${rir}). Con lo que apuntes, la próxima vez te diré el peso y las reps exactas.`
+      : `${deload ? 'Descarga: ' : ''}${n}×${reps} ${L} · RIR ${rir} en cada serie (1RM estimado: ${fmtLoad(Math.round(rm!))}).`;
   return {
     exId: def.id,
     name: def.name,
@@ -521,7 +576,15 @@ function accExercise(def: ExerciseDef, week: number, sessions: GymSession[]): Gy
     repMax: def.repMax,
     instructions,
     sets: Array.from({ length: n }, () =>
-      mk('acc', { targetWeight: target?.weight ?? null, targetReps: def.repMin, targetRepsMax: def.repMax, targetRir: rir, restSec: def.restSec }),
+      mk('acc', {
+        targetWeight: weight,
+        targetReps: reps ?? def.repMin,
+        targetRepsMax: reps == null ? def.repMax : undefined,
+        targetRir: String(rir),
+        restSec: def.restSec,
+        // Se apunta el RIR real: si te sobraron reps, la próxima vez sube el peso o las reps.
+        ask: { weight: true, reps: true, rir: true },
+      }),
     ),
   };
 }
@@ -566,7 +629,7 @@ export function buildSession(week: number, day: DayId, sessions: GymSession[], c
     date: sessionDate(cfg, week, day),
     status: 'active',
     startedAt: Date.now(),
-    exercises: applySupersets(d.exercises.map((def) => (def.kind === 'main' ? mainExercise(def, week, sessions, cfg) : accExercise(def, week, sessions)))),
+    exercises: applySupersets(d.exercises.map((def) => (def.kind === 'main' ? mainExercise(def, week, sessions, cfg) : accExercise(def, week, sessions, cfg)))),
     cursor: { ex: 0, set: 0 },
     rest: null,
   };
