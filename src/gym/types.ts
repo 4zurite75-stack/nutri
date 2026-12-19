@@ -1,4 +1,4 @@
-export type LiftId = 'banca' | 'dominadas' | 'militar' | 'remoT' | 'sentadilla' | 'rumano';
+export type LiftId = 'banca' | 'dominadas' | 'jalon' | 'militar' | 'remoT' | 'sentadilla' | 'rumano';
 export type DayId = 'd1' | 'd2' | 'd3';
 export type Muscle =
   | 'pecho'
