@@ -13,12 +13,12 @@ export const DAYS: DayDef[] = [
     short: 'Torso',
     offset: 0,
     exercises: [
-      ex({ id: 'd1-banca', name: 'Press banca con barra', kind: 'main', lift: 'banca', sets: 4, repMin: 5, repMax: 8, rir: '1–2', restSec: 180, inc: 1, barbell: true, superset: 'A', muscles: { pecho: 1, deltAnt: 0.5, triceps: 0.5 } }),
+      ex({ id: 'd1-banca', name: 'Press banca con barra', kind: 'main', lift: 'banca', sets: 4, repMin: 6, repMax: 10, rir: '1–2', restSec: 180, inc: 1, barbell: true, superset: 'A', muscles: { pecho: 1, deltAnt: 0.5, triceps: 0.5 } }),
       ex({ id: 'd1-remoT', name: 'Remo en T', kind: 'main', lift: 'remoT', sets: 3, repMin: 6, repMax: 10, rir: '1–2', restSec: 120, inc: 1, superset: 'A', muscles: { espaldaAlta: 1, dorsal: 0.5, deltPost: 0.5, biceps: 0.5 } }),
       ex({ id: 'd1-militar', name: 'Press militar sentado', kind: 'main', lift: 'militar', sets: 3, repMin: 6, repMax: 10, rir: '1–2', restSec: 150, inc: 1, barbell: true, superset: 'B', muscles: { deltAnt: 1, deltLat: 0.5, triceps: 0.5 } }),
-      ex({ id: 'd1-dominadas', name: 'Dominadas', kind: 'main', lift: 'dominadas', sets: 4, repMin: 5, repMax: 8, rir: '1–2', restSec: 180, inc: 1, bodyweight: true, superset: 'B', muscles: { dorsal: 1, espaldaAlta: 0.5, biceps: 0.5 } }),
-      ex({ id: 'd1-laterales', name: 'Elevaciones laterales', kind: 'acc', sets: 4, repMin: 10, repMax: 15, rir: '0–1', restSec: 60, inc: 1, superset: 'C', muscles: { deltLat: 1 } }),
-      ex({ id: 'd1-facepull', name: 'Face pull', kind: 'acc', sets: 4, repMin: 12, repMax: 15, rir: '0–1', restSec: 60, inc: 2.5, superset: 'C', muscles: { deltPost: 1, espaldaAlta: 0.5 } }),
+      ex({ id: 'd1-dominadas', name: 'Dominadas', kind: 'main', lift: 'dominadas', sets: 4, repMin: 6, repMax: 10, rir: '1–2', restSec: 180, inc: 1, bodyweight: true, superset: 'B', muscles: { dorsal: 1, espaldaAlta: 0.5, biceps: 0.5 } }),
+      ex({ id: 'd1-laterales', name: 'Elevaciones laterales', kind: 'acc', sets: 4, repMin: 10, repMax: 12, rir: '0–1', restSec: 60, inc: 1, superset: 'C', muscles: { deltLat: 1 } }),
+      ex({ id: 'd1-facepull', name: 'Face pull', kind: 'acc', sets: 4, repMin: 10, repMax: 12, rir: '0–1', restSec: 60, inc: 2.5, superset: 'C', muscles: { deltPost: 1, espaldaAlta: 0.5 } }),
       ex({ id: 'd1-triceps', name: 'Extensión de tríceps', kind: 'acc', sets: 3, repMin: 8, repMax: 12, rir: '0–1', restSec: 60, inc: 2.5, superset: 'D', muscles: { triceps: 1 } }),
       ex({ id: 'd1-biceps', name: 'Curl de bíceps', kind: 'acc', sets: 3, repMin: 8, repMax: 12, rir: '0–1', restSec: 60, inc: 1, superset: 'D', muscles: { biceps: 1 } }),
     ],
@@ -29,12 +29,12 @@ export const DAYS: DayDef[] = [
     short: 'Pierna',
     offset: 2,
     exercises: [
-      ex({ id: 'd2-sentadilla', name: 'Patrón de sentadilla', kind: 'main', lift: 'sentadilla', sets: 4, repMin: 5, repMax: 8, rir: '1–2', restSec: 180, inc: 2, barbell: true, superset: 'A', muscles: { cuadriceps: 1, gluteo: 0.5, erectores: 0.5 } }),
+      ex({ id: 'd2-sentadilla', name: 'Patrón de sentadilla', kind: 'main', lift: 'sentadilla', sets: 4, repMin: 6, repMax: 10, rir: '1–2', restSec: 180, inc: 2, barbell: true, superset: 'A', muscles: { cuadriceps: 1, gluteo: 0.5, erectores: 0.5 } }),
       ex({ id: 'd2-rumano', name: 'Peso muerto rumano', kind: 'main', lift: 'rumano', sets: 3, repMin: 6, repMax: 10, rir: '1–2', restSec: 150, inc: 2, barbell: true, superset: 'A', muscles: { isquios: 1, gluteo: 0.5, erectores: 0.5 } }),
       ex({ id: 'd2-extcuad', name: 'Extensiones de cuádriceps', kind: 'acc', sets: 4, repMin: 8, repMax: 12, rir: '1–2', restSec: 60, inc: 2.5, superset: 'B', muscles: { cuadriceps: 1 } }),
       ex({ id: 'd2-femoral', name: 'Curl femoral sentado', kind: 'acc', sets: 4, repMin: 8, repMax: 12, rir: '0–1', restSec: 60, inc: 2.5, superset: 'B', muscles: { isquios: 1 } }),
       ex({ id: 'd2-gemelos', name: 'Gemelos', kind: 'acc', sets: 6, repMin: 8, repMax: 12, rir: '0–1', restSec: 60, inc: 5, superset: 'C', muscles: { gemelos: 1 } }),
-      ex({ id: 'd2-abdomen', name: 'Abdomen', kind: 'acc', sets: 4, repMin: 8, repMax: 15, rir: '0–1', restSec: 60, inc: 2.5, superset: 'C', muscles: { abdomen: 1 } }),
+      ex({ id: 'd2-abdomen', name: 'Abdomen', kind: 'acc', sets: 4, repMin: 8, repMax: 12, rir: '0–1', restSec: 60, inc: 2.5, superset: 'C', muscles: { abdomen: 1 } }),
     ],
   },
   {
@@ -50,9 +50,9 @@ export const DAYS: DayDef[] = [
       ex({ id: 'd3-hack', name: 'Sentadilla pendular', kind: 'acc', sets: 4, repMin: 8, repMax: 10, rir: '1–2', restSec: 60, inc: 5, note: 'Sustituye a la sentadilla búlgara', superset: 'C', muscles: { cuadriceps: 1, gluteo: 0.5 } }),
       ex({ id: 'd3-femoral', name: 'Curl femoral', kind: 'acc', sets: 4, repMin: 8, repMax: 12, rir: '0–1', restSec: 60, inc: 2.5, superset: 'C', muscles: { isquios: 1 } }),
       ex({ id: 'd3-biceps', name: 'Curl de bíceps', kind: 'acc', sets: 3, repMin: 8, repMax: 12, rir: '0–1', restSec: 60, inc: 1, superset: 'D', muscles: { biceps: 1 } }),
-      ex({ id: 'd3-triceps', name: 'Extensión de tríceps en polea', kind: 'acc', sets: 3, repMin: 10, repMax: 15, rir: '0–1', restSec: 60, inc: 2.5, superset: 'D', muscles: { triceps: 1 } }),
-      ex({ id: 'd3-laterales', name: 'Elevaciones laterales', kind: 'acc', sets: 4, repMin: 10, repMax: 15, rir: '0–1', restSec: 60, inc: 1, superset: 'E', muscles: { deltLat: 1 } }),
-      ex({ id: 'd3-facepull', name: 'Face pull', kind: 'acc', sets: 3, repMin: 12, repMax: 15, rir: '0–1', restSec: 60, inc: 2.5, superset: 'E', muscles: { deltPost: 1, espaldaAlta: 0.5 } }),
+      ex({ id: 'd3-triceps', name: 'Extensión de tríceps en polea', kind: 'acc', sets: 3, repMin: 10, repMax: 12, rir: '0–1', restSec: 60, inc: 2.5, superset: 'D', muscles: { triceps: 1 } }),
+      ex({ id: 'd3-laterales', name: 'Elevaciones laterales', kind: 'acc', sets: 4, repMin: 10, repMax: 12, rir: '0–1', restSec: 60, inc: 1, superset: 'E', muscles: { deltLat: 1 } }),
+      ex({ id: 'd3-facepull', name: 'Face pull', kind: 'acc', sets: 3, repMin: 10, repMax: 12, rir: '0–1', restSec: 60, inc: 2.5, superset: 'E', muscles: { deltPost: 1, espaldaAlta: 0.5 } }),
     ],
   },
 ];
@@ -171,14 +171,19 @@ interface Wave {
 export const WAVES: Wave[] = [
   { reps: 10, acc: { n: 4, pct: 0.6 }, int: { approach: [[5, 0.55], [5, 0.625]], n: 2, pct: 0.675 }, real: { ramp: [[5, 0.5], [3, 0.6], [1, 0.7]], pct: 0.75 } },
   { reps: 8, acc: { n: 4, pct: 0.65 }, int: { approach: [[3, 0.6], [3, 0.675]], n: 2, pct: 0.725 }, real: { ramp: [[5, 0.5], [3, 0.6], [2, 0.7], [1, 0.75]], pct: 0.8 } },
-  { reps: 5, acc: { n: 5, pct: 0.7 }, int: { approach: [[2, 0.65], [2, 0.725]], n: 3, pct: 0.775 }, real: { ramp: [[5, 0.5], [3, 0.6], [2, 0.7], [1, 0.75], [1, 0.8]], pct: 0.85 } },
-  { reps: 3, acc: { n: 6, pct: 0.75 }, int: { approach: [[1, 0.7], [1, 0.775]], n: 4, pct: 0.825 }, real: { ramp: [[5, 0.5], [3, 0.6], [2, 0.7], [1, 0.75], [1, 0.8], [1, 0.85]], pct: 0.9 } },
+  // Siempre entre 6 y 12 reps: las olas de 5s y 3s pasan a 7s y 6s (misma intensidad, más reps).
+  { reps: 7, acc: { n: 4, pct: 0.7 }, int: { approach: [[3, 0.65], [3, 0.725]], n: 3, pct: 0.775 }, real: { ramp: [[5, 0.5], [3, 0.6], [2, 0.7], [1, 0.8]], pct: 0.85 } },
+  { reps: 6, acc: { n: 5, pct: 0.75 }, int: { approach: [[2, 0.7], [2, 0.775]], n: 3, pct: 0.825 }, real: { ramp: [[5, 0.5], [3, 0.6], [2, 0.7], [1, 0.8], [1, 0.85]], pct: 0.9 } },
 ];
 const DELOAD: Step[] = [
-  [5, 0.4],
-  [5, 0.5],
-  [5, 0.6],
+  [6, 0.4],
+  [6, 0.5],
+  [6, 0.6],
 ];
+
+/** Rango de repeticiones de todas las series de trabajo. */
+export const MIN_REPS = 6;
+export const MAX_REPS = 12;
 
 export interface WeekInfo {
   week: number;
@@ -314,6 +319,20 @@ export function oneRM(lift: LiftId, sessions: GymSession[], cfg: ProgramConfig):
 export const amrapReps = (lift: LiftId, sessions: GymSession[], wave: number): number | null =>
   findSet(sessions, lift, 'amrap', realizationWeek(wave))?.s.reps ?? null;
 
+/**
+ * Reps del AMRAP pasadas a la carga estándar de la ola (si se hizo con otro peso, p. ej. para no pasar de 12 reps):
+ * mismo 1RM estimado → reps equivalentes. Con la carga estándar son las reps tal cual.
+ */
+function amrapEquivalent(lift: LiftId, sessions: GymSession[], wave: number, tm: number, cfg: ProgramConfig): number | null {
+  const f = findSet(sessions, lift, 'amrap', realizationWeek(wave));
+  if (!f || f.s.reps == null) return null;
+  const std = loadFor(lift, tm, WAVES[wave].real.pct, cfg);
+  if (f.s.weight == null || Math.abs(f.s.weight - std) < 0.01) return f.s.reps;
+  const bw = liftDef(lift).bodyweight ? cfg.bodyWeight : 0;
+  const e1 = (bw + f.s.weight) * (1 + (f.s.reps + 1) / 30);
+  return maxReps(e1, bw + std) - 1;
+}
+
 /** Training Max de cada ola: 90 % del 1RM y, tras cada AMRAP, + reps extra × incremento (máx. 10). */
 export function trainingMaxes(lift: LiftId, sessions: GymSession[], cfg: ProgramConfig): (number | null)[] {
   const rm = oneRM(lift, sessions, cfg);
@@ -321,7 +340,7 @@ export function trainingMaxes(lift: LiftId, sessions: GymSession[], cfg: Program
   const inc = liftDef(lift).inc;
   const out: number[] = [roundTo(rm.value * cfg.tmPct, cfg.rounding)];
   for (let w = 0; w < 4; w++) {
-    const reps = amrapReps(lift, sessions, w);
+    const reps = amrapEquivalent(lift, sessions, w, out[w], cfg);
     const extra = reps == null ? 0 : Math.max(0, Math.min(reps - WAVES[w].reps, 10));
     out.push(Math.round((out[w] + extra * inc) * 10) / 10);
   }
@@ -462,46 +481,50 @@ function mainExercise(def: ExerciseDef, week: number, sessions: GymSession[], cf
     const r = Math.max(0, canDo(w) - reps);
     return r > 5 ? '5+' : String(r);
   };
-  /** Reps de la serie «+» o AMRAP: las que te dejan 1 en reserva (entre el mínimo de la ola y +10). */
-  const topReps = (w: number) => Math.max(W.reps, Math.min(W.reps + 10, canDo(w) - 1));
+  /** Serie «+» o AMRAP: reps que te dejan 1 en reserva, sin pasar de 12 (si saldrían más, sube el peso). */
+  const top = (w: number) => {
+    let load = w;
+    for (let i = 0; i < 20 && canDo(load) - 1 > MAX_REPS; i++) load = roundTo(load + cfg.rounding, cfg.rounding);
+    return { load, reps: Math.max(W.reps, Math.min(MAX_REPS, canDo(load) - 1)) };
+  };
   const work = (w: number, n: number) => Array.from({ length: n }, () => mk('work', { targetWeight: w, targetReps: W.reps, targetRir: rirAt(w, W.reps), restSec: def.restSec }));
 
   if (info.phase === 'acumulacion') {
     // Segunda semana de acumulación: un 2,5 % más de carga.
     const w = at(W.acc.pct + (info.round === 2 ? 0.025 : 0));
-    const plus = topReps(w);
-    const sets = [...warmups(def, w, cfg), ...work(w, W.acc.n), mk('plus', { targetWeight: w, targetReps: plus, targetRir: '1', restSec: def.restSec })];
-    return { ...base, phase: 'acumulacion', instructions: `${W.acc.n}×${W.reps} (RIR ${rirAt(w, W.reps)}) + 1×${plus} (RIR 1) ${L(w)}.`, sets };
+    const plus = top(w);
+    const sets = [...warmups(def, w, cfg), ...work(w, W.acc.n), mk('plus', { targetWeight: plus.load, targetReps: plus.reps, targetRir: '1', restSec: def.restSec })];
+    return { ...base, phase: 'acumulacion', instructions: `${W.acc.n}×${W.reps} (RIR ${rirAt(w, W.reps)}) ${L(w)} + 1×${plus.reps} (RIR 1) ${L(plus.load)}.`, sets };
   }
   if (info.phase === 'intensificacion') {
     const w = at(W.int.pct);
-    const plus = topReps(w);
+    const plus = top(w);
     const approach = W.int.approach.map(([r, p]) => mk('approach', { targetWeight: at(p), targetReps: r, restSec: 90 }));
     const sets = [
       ...warmups(def, at(W.int.approach[0][1]), cfg),
       ...approach,
       ...work(w, W.int.n),
-      mk('plus', { targetWeight: w, targetReps: plus, targetRir: '1', restSec: def.restSec }),
+      mk('plus', { targetWeight: plus.load, targetReps: plus.reps, targetRir: '1', restSec: def.restSec }),
     ];
     const txt = W.int.approach.map(([r, p]) => `1×${r} ${L(at(p))}`).join(' · ');
-    return { ...base, phase: 'intensificacion', instructions: `${txt} · ${W.int.n}×${W.reps} (RIR ${rirAt(w, W.reps)}) + 1×${plus} (RIR 1) ${L(w)}.`, sets };
+    return { ...base, phase: 'intensificacion', instructions: `${txt} · ${W.int.n}×${W.reps} (RIR ${rirAt(w, W.reps)}) ${L(w)} + 1×${plus.reps} (RIR 1) ${L(plus.load)}.`, sets };
   }
   if (info.phase === 'realizacion') {
     const ramp = W.real.ramp.map(([r, p]) => mk('approach', { targetWeight: at(p), targetReps: r, restSec: p >= 0.75 ? 120 : 90 }));
-    const w = at(W.real.pct);
-    const goal = topReps(w);
+    const goal = top(at(W.real.pct));
+    const w = goal.load;
     const vol = at(W.real.pct - VOLUME_DROP);
     const sets = [
       ...warmups(def, at(W.real.ramp[0][1]), cfg),
       ...ramp,
-      mk('amrap', { targetWeight: w, targetReps: goal, targetRir: '1', restSec: def.restSec }),
+      mk('amrap', { targetWeight: w, targetReps: goal.reps, targetRir: '1', restSec: def.restSec }),
       ...Array.from({ length: VOLUME_SETS }, () => mk('work', { targetWeight: vol, targetReps: W.reps, targetRir: rirAt(vol, W.reps), restSec: def.restSec })),
     ];
     const txt = W.real.ramp.map(([r, p]) => `1×${r} ${L(at(p))}`).join(' · ');
     return {
       ...base,
       phase: 'realizacion',
-      instructions: `${txt} · AMRAP: ${goal} reps (RIR 1) ${L(w)} · ${VOLUME_SETS}×${W.reps} (RIR ${rirAt(vol, W.reps)}) ${L(vol)}. Las primeras series son de aproximación.`,
+      instructions: `${txt} · AMRAP: ${goal.reps} reps (RIR 1) ${L(w)} · ${VOLUME_SETS}×${W.reps} (RIR ${rirAt(vol, W.reps)}) ${L(vol)}. Las primeras series son de aproximación.`,
       sets,
     };
   }

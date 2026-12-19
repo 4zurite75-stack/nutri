@@ -4,7 +4,7 @@ import { Page } from '../../ui/Page';
 import { Chip } from '../../ui/controls';
 import { useSettings } from '../../state/settings';
 import { useGymSessions } from '../store';
-import { DAYS, LIFTS, TOTAL_WEEKS, epley, fmtLoad, oneRM, sessionDate, trainingMaxes, weekOn } from '../program';
+import { DAYS, LIFTS, TOTAL_WEEKS, WAVES, epley, fmtLoad, oneRM, sessionDate, trainingMaxes, weekOn } from '../program';
 import type { LiftId } from '../types';
 import { LineChart } from '../../charts/LineChart';
 import { BarChart } from '../../charts/BarChart';
@@ -144,7 +144,7 @@ export function GymProgress() {
           </p>
         )}
         <div className="tmcard__waves" style={{ marginTop: 10 }}>
-          {['10s', '8s', '5s', '3s', 'Sig.'].map((lab, i) => (
+          {[...WAVES.map((x) => `${x.reps}s`), 'Sig.'].map((lab, i) => (
             <span key={lab} className="tmw">
               <small>TM {lab}</small>
               <b>{tms[i] == null ? '—' : fmtKg(tms[i]!)}</b>

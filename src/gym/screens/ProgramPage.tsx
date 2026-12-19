@@ -94,7 +94,7 @@ export function ProgramPage() {
                 <span className="muted">{rm ? `1RM ${fmtKg(rm.value)} kg${rm.source === 'manual' ? ' (manual)' : ''}` : 'Pendiente de calibrar'}</span>
               </div>
               <div className="tmcard__waves">
-                {['10s', '8s', '5s', '3s', 'Sig.'].map((lab, i) => (
+                {[...WAVES.map((x) => `${x.reps}s`), 'Sig.'].map((lab, i) => (
                   <span key={lab} className={`tmw ${info.wave === i ? 'is-current' : ''}`}>
                     <small>{lab}</small>
                     <b>{tms[i] == null ? '—' : fmtKg(tms[i]!)}</b>
