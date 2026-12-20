@@ -4,14 +4,13 @@ import { Page } from '../../ui/Page';
 import { Chip } from '../../ui/controls';
 import { useSettings } from '../../state/settings';
 import { useGymSessions } from '../store';
-import { DAYS, LIFTS, TOTAL_WEEKS, WAVES, epley, fmtLoad, oneRM, sessionDate, trainingMaxes, weekOn } from '../program';
-import type { LiftId } from '../types';
+import { DAYS, KEY_EXERCISES, TOTAL_WEEKS, fmtLoad, sessionDate, weekOn } from '../program';
 import { LineChart } from '../../charts/LineChart';
 import { BarChart } from '../../charts/BarChart';
 import { addDays, dayLabel, fmtK, fmtKg, isoDate, isoToTs } from '../../lib/format';
 import { db } from '../../db/db';
 import { doneFor } from './GymHoy';
-import { records } from '../history';
+import { e1rmSeries, records } from '../history';
 import { FEEL_ROWS } from '../runner/Feel';
 import { Sparkline } from '../../charts/Sparkline';
 import { FileBarChart, PersonStanding, Trophy } from 'lucide-react';
@@ -24,33 +23,10 @@ export function GymProgress() {
   const cfg = s.program;
   const sessions = useGymSessions() ?? [];
   const days = useLiveQuery(() => db.days.toArray(), [], []);
-  const [lift, setLift] = useState<LiftId>('banca');
+  const [lift, setLift] = useState<string>(KEY_EXERCISES[0].key);
   const today = isoDate();
 
-  const points = useMemo(() => {
-    if (!cfg) return [];
-    const out: { x: number; y: number; d: string }[] = [];
-    for (const ses of sessions.filter((x) => x.status === 'done').sort((a, b) => a.startedAt - b.startedAt)) {
-      for (const e of ses.exercises) {
-        if (e.lift !== lift || e.swap) continue;
-        let best = 0;
-        let desc = '';
-        for (const st of e.sets) {
-          if (!st.done || st.reps == null || st.weight == null) continue;
-          if (!['top', 'plus', 'amrap', 'backoff', 'work'].includes(st.kind)) continue;
-          const rir = st.kind === 'top' ? st.rir ?? 2 : st.kind === 'amrap' || st.kind === 'plus' ? 1 : 2;
-          const load = (e.bodyweight ? cfg.bodyWeight : 0) + st.weight;
-          const v = epley(load, st.reps, rir);
-          if (v > best) {
-            best = v;
-            desc = `${fmtKg(st.weight)} × ${st.reps}`;
-          }
-        }
-        if (best) out.push({ x: ses.startedAt, y: best, d: desc });
-      }
-    }
-    return out;
-  }, [sessions, lift, cfg]);
+  const points = useMemo(() => (cfg ? e1rmSeries(sessions, lift, cfg).map((p) => ({ x: p.t, y: p.value, d: p.desc })) : []), [sessions, lift, cfg]);
 
   if (!cfg) return <Page title="Progreso" large><p className="muted" style={{ padding: 24 }}>Activa el programa en la pestaña Hoy.</p></Page>;
 
@@ -59,8 +35,6 @@ export function GymProgress() {
   const rank = (k: string) => (order.indexOf(k) + 1 || 999);
   const prList = [...records(doneS, cfg).values()].sort((a, b) => rank(a.key) - rank(b.key));
   const feels = doneS.map((x) => x.feel).filter((f): f is NonNullable<typeof f> => !!f);
-  const rm = oneRM(lift, sessions, cfg);
-  const tms = trainingMaxes(lift, sessions, cfg);
   const scheduledSoFar: { week: number; day: (typeof DAYS)[number]['id'] }[] = [];
   for (let w = 1; w <= Math.min(TOTAL_WEEKS, weekOn(cfg, today)); w++)
     for (const d of DAYS) if (sessionDate(cfg, w, d.id) <= today) scheduledSoFar.push({ week: w, day: d.id });
@@ -114,8 +88,8 @@ export function GymProgress() {
       </div>
       <div className="section">
         <div className="chips-scroll">
-          {LIFTS.map((l) => (
-            <Chip key={l.id} active={lift === l.id} onClick={() => setLift(l.id)}>
+          {KEY_EXERCISES.map((l) => (
+            <Chip key={l.key} active={lift === l.key} onClick={() => setLift(l.key)}>
               {l.short}
             </Chip>
           ))}
@@ -125,9 +99,9 @@ export function GymProgress() {
         <div className="chart-card__head">
           <div>
             <div className="chart-card__value">
-              {last ? fmtKg(Math.round(last.y)) : rm ? fmtKg(Math.round(rm.value)) : '—'} <small>kg</small>
+              {last ? fmtKg(Math.round(last.y)) : '—'} <small>kg</small>
             </div>
-            <div className="chart-card__sub">1RM estimado {last ? 'en la última sesión' : rm ? '(calibración)' : ''}</div>
+            <div className="chart-card__sub">1RM estimado {last ? 'en la última sesión' : ''}</div>
           </div>
           {first && last && points.length > 1 && (
             <span className={`trend trend--${last.y > first.y ? 'up' : last.y < first.y ? 'down' : 'same'}`}>
@@ -140,19 +114,11 @@ export function GymProgress() {
           <LineChart series={[{ name: '1RM estimado', points }]} unit="kg" fmtY={(v) => fmtKg(Math.round(v))} detail={(i) => points[i]?.d} />
         ) : (
           <p className="muted" style={{ padding: 20, textAlign: 'center' }}>
-            Aparecerá cuando hagas la calibración.
+            Aparecerá cuando hagas este ejercicio.
           </p>
         )}
-        <div className="tmcard__waves" style={{ marginTop: 10 }}>
-          {[...WAVES.map((x) => `${x.reps}s`), 'Sig.'].map((lab, i) => (
-            <span key={lab} className="tmw">
-              <small>TM {lab}</small>
-              <b>{tms[i] == null ? '—' : fmtKg(tms[i]!)}</b>
-            </span>
-          ))}
-        </div>
       </div>
-      <p className="hint group-hint">1RM estimado con Epley usando reps + reserva en tus series top, «+» y AMRAP.</p>
+      <p className="hint group-hint">1RM estimado con Epley usando el peso, las reps y el RIR que apuntas en cada serie.</p>
 
       <div className="section-head">
         <h2>Récords</h2>

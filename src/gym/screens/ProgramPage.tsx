@@ -3,17 +3,18 @@ import { ChevronLeft, ChevronRight, Settings2 } from 'lucide-react';
 import { Page } from '../../ui/Page';
 import { setSetting, useSettings } from '../../state/settings';
 import { useGymSessions } from '../store';
-import { DAYS, LIFTS, TOTAL_WEEKS, WAVES, buildSession, oneRM, sessionDate, trainingMaxes, weekInfo, weekOn, weeklySets, type Phase } from '../program';
+import { DAYS, KEY_EXERCISES, TOTAL_WEEKS, buildSession, sessionDate, weekInfo, weekOn, weeklySets, type Phase } from '../program';
+import { e1rmSeries } from '../history';
 import { fmtDateShort, fmtKg, fmt1, isoDate, isoToTs } from '../../lib/format';
 import { push, pop } from '../../nav/nav';
 import { doneFor } from './GymHoy';
 import { ProgramFields } from './ProgramSetup';
 import { NumField, parseNum } from '../../ui/fields';
-import type { LiftId, ProgramConfig } from '../types';
+import type { ProgramConfig } from '../types';
 import { confirm, toast } from '../../ui/uiStore';
 import { db } from '../../db/db';
 
-const PHASE_SHORT: Record<Phase, string> = { calibracion: 'Cal', acumulacion: 'Acu', intensificacion: 'Int', realizacion: 'AMRAP', descarga: 'Desc' };
+const PHASE_SHORT: Record<Phase, string> = { calibracion: 'Cal', acumulacion: 'Acu', intensificacion: 'Int', realizacion: 'AMRAP', descarga: 'Desc', progresion: 'Sobrecarga' };
 const MUSCLE_LABEL: Record<string, string> = {
   pecho: 'Pecho',
   dorsal: 'Dorsal ancho',
@@ -71,7 +72,7 @@ export function ProgramPage() {
           })}
         </div>
         <div className="ptl__legend">
-          {(['acumulacion', 'intensificacion', 'realizacion', 'descarga'] as Phase[]).map((p) => (
+          {(['acumulacion', 'intensificacion', 'realizacion', 'progresion', 'descarga'] as Phase[]).map((p) => (
             <span key={p}>
               <i className={`ph-${p}`} /> {PHASE_SHORT[p]}
             </span>
@@ -80,33 +81,34 @@ export function ProgramPage() {
       </section>
 
       <div className="section-head">
-        <h2>Training Max</h2>
-        <span className="muted">kg por ola</span>
+        <h2>1RM estimados</h2>
       </div>
-      <div className="tmcards">
-        {LIFTS.map((l) => {
-          const rm = oneRM(l.id, sessions, cfg);
-          const tms = trainingMaxes(l.id, sessions, cfg);
+      <div className="group">
+        {KEY_EXERCISES.map((k) => {
+          const ser = e1rmSeries(sessions, k.key, cfg);
+          const last = ser[ser.length - 1];
+          const first = ser[0];
           return (
-            <div key={l.id} className="tmcard">
-              <div className="tmcard__head">
-                <b>{l.name}</b>
-                <span className="muted">{rm ? `1RM ${fmtKg(rm.value)} kg${rm.source === 'manual' ? ' (manual)' : ''}` : 'Pendiente de calibrar'}</span>
-              </div>
-              <div className="tmcard__waves">
-                {[...WAVES.map((x) => `${x.reps}s`), 'Sig.'].map((lab, i) => (
-                  <span key={lab} className={`tmw ${info.wave === i ? 'is-current' : ''}`}>
-                    <small>{lab}</small>
-                    <b>{tms[i] == null ? '—' : fmtKg(tms[i]!)}</b>
-                  </span>
-                ))}
-              </div>
+            <div key={k.key} className="group__row rep-row">
+              <span className="rep-row__name">
+                {k.name}
+                <small className="muted">{last ? `Última vez: ${last.desc} (sem. ${last.week})` : 'Aún sin datos'}</small>
+              </span>
+              <span className="rep-row__v">
+                <b>{last ? fmtKg(Math.round(last.value)) : '—'}</b> kg
+                {first && last && first !== last && (
+                  <small className={last.value >= first.value ? 'rep-up' : 'muted'}>
+                    {last.value >= first.value ? '+' : '−'}
+                    {fmtKg(Math.abs(Math.round(last.value - first.value)))} kg
+                  </small>
+                )}
+              </span>
             </div>
           );
         })}
       </div>
       <p className="hint group-hint">
-        TM = 90 % del 1RM. Tras cada AMRAP sube 1 kg (torso) o 2 kg (pierna) por cada rep por encima del mínimo de la ola (máx. 10).
+        Mismos ejercicios todas las semanas. Cada sesión la app apunta a un 1RM un 1 % mayor: te pide más reps o, al pasar del rango, más peso. Descarga en las semanas 9 y 17.
       </p>
 
       <div className="section-head">
@@ -221,7 +223,7 @@ export function ProgramSettings() {
     if (!cfg && s.program) setCfg(s.program);
   }, [s.program, cfg]);
   if (!cfg) return <Page title="Ajustes del programa" back />;
-  const setManual = (l: LiftId, v: string) => setCfg({ ...cfg, manual1RM: { ...cfg.manual1RM, [l]: parseNum(v) ?? undefined } });
+  const setManual = (l: string, v: string) => setCfg({ ...cfg, manual1RM: { ...cfg.manual1RM, [l]: parseNum(v) ?? undefined } });
   return (
     <Page
       title="Ajustes del programa"
@@ -243,18 +245,18 @@ export function ProgramSettings() {
       <div className="group-title">1RM manual (opcional)</div>
       <div className="form">
         <div className="numfield-grid">
-          {LIFTS.map((l) => (
-            <NumField key={l.id} label={l.short} value={cfg.manual1RM[l.id] ? fmtKg(cfg.manual1RM[l.id]!) : ''} placeholder="Auto" unit="kg" onChange={(v) => setManual(l.id, v)} />
+          {KEY_EXERCISES.map((k) => (
+            <NumField key={k.key} label={k.short} value={cfg.manual1RM[k.key] ? fmtKg(cfg.manual1RM[k.key]!) : ''} placeholder="Auto" unit="kg" onChange={(v) => setManual(k.key, v)} />
           ))}
         </div>
         <p className="hint" style={{ marginTop: -8 }}>
-          Si lo dejas vacío se usa el de la calibración. En dominadas, el 1RM es peso corporal + lastre.
+          Solo se usa mientras ese ejercicio no tenga datos: después manda lo que apuntas.
         </p>
       </div>
       <button
         className="btn btn--danger-plain"
         onClick={async () => {
-          if (!(await confirm({ title: '¿Reiniciar el programa?', message: 'Se borrarán todas las sesiones del gym y los Training Max. La nutrición no se toca.', confirmText: 'Reiniciar', destructive: true }))) return;
+          if (!(await confirm({ title: '¿Reiniciar el programa?', message: 'Se borrarán todas las sesiones del gym. La nutrición no se toca.', confirmText: 'Reiniciar', destructive: true }))) return;
           await db.gymSessions.clear();
           await setSetting('program', null);
           toast('Programa reiniciado');
@@ -263,7 +265,7 @@ export function ProgramSettings() {
       >
         Reiniciar programa
       </button>
-      <p className="hint group-hint">Olas: {WAVES.map((w) => `${w.reps}s`).join(' · ')}. Redondeo de discos: {fmtKg(cfg.rounding)} kg.</p>
+      <p className="hint group-hint">Redondeo de discos: {fmtKg(cfg.rounding)} kg.</p>
     </Page>
   );
 }

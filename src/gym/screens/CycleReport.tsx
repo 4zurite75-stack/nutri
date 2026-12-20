@@ -5,8 +5,8 @@ import { useSettings } from '../../state/settings';
 import { useGymSessions } from '../store';
 import { db } from '../../db/db';
 import { intakeByDate } from '../../db/actions';
-import { DAYS, LIFTS, TOTAL_WEEKS, amrapReps, liftDef, oneRM, sessionDate, trainingMaxes, weekInfo, weekOn, exKey } from '../program';
-import { records } from '../history';
+import { DAYS, KEY_EXERCISES, TOTAL_WEEKS, sessionDate, weekOn, exKey } from '../program';
+import { e1rmSeries, records } from '../history';
 import { FEEL_ROWS } from '../runner/Feel';
 import { weightTrend } from '../../lib/adaptive';
 import { addDays, fmtDateShort, fmtK, fmtKg, isoDate, isoToTs } from '../../lib/format';
@@ -49,16 +49,11 @@ export function CycleReport() {
   const prSets = done.flatMap((x) => x.exercises.flatMap((e) => e.sets.filter((st) => st.pr && st.done)));
   const recs = records(done, cfg);
 
-  // Fuerza
-  const wave = weekInfo(curWeek).wave ?? 0;
-  const lifts = LIFTS.map((l) => {
-    const rm = oneRM(l.id, sessions, cfg);
-    const tms = trainingMaxes(l.id, sessions, cfg);
-    // TM vigente: el de la ola actual, o el de la siguiente si ya hiciste el AMRAP de esta.
-    const idx = finished ? 4 : weekInfo(curWeek).wave == null ? 0 : amrapReps(l.id, sessions, wave) != null ? wave + 1 : wave;
-    const tmNow = tms[idx];
-    const best = recs.get(exKey(liftDef(l.id).id));
-    return { ...l, rm: rm?.value ?? null, tm0: tms[0], tmNow, best: best?.value ?? null };
+  // Fuerza: primer 1RM estimado del ciclo → mejor → último, en los ejercicios clave.
+  const lifts = KEY_EXERCISES.map((k) => {
+    const ser = e1rmSeries(done, k.key, cfg);
+    const best = recs.get(k.key);
+    return { id: k.key, name: k.name, rm: ser[0]?.value ?? null, best: best?.value ?? null, last: ser[ser.length - 1]?.value ?? null };
   });
 
   // Accesorios: primer y último peso usado.
@@ -109,8 +104,8 @@ export function CycleReport() {
     `INFORME FÍSICO · ${finished ? 'ciclo de 17 semanas completado' : `semana ${curWeek} de ${TOTAL_WEEKS}`} (${fmtDateShort(isoToTs(cfg.startDate))} – ${fmtDateShort(isoToTs(until))})`,
     `Sesiones: ${doneCount}/${scheduled} hechas · ${prSets.length} récords`,
     '',
-    'FUERZA (1RM calibración → mejor 1RM estimado · Training Max inicial → actual)',
-    ...lifts.map((l) => `- ${l.name}: ${l.rm ? fmtKg(l.rm) : '—'} → ${l.best ? fmtKg(l.best) : '—'} kg · TM ${l.tm0 != null ? fmtKg(l.tm0) : '—'} → ${l.tmNow != null ? fmtKg(l.tmNow) : '—'} kg`),
+    'FUERZA (1RM estimado: primero del ciclo → mejor)',
+    ...lifts.map((l) => `- ${l.name}: ${l.rm ? fmtKg(Math.round(l.rm)) : '—'} → ${l.best ? fmtKg(Math.round(l.best)) : '—'} kg (último: ${l.last ? fmtKg(Math.round(l.last)) : '—'} kg)`),
     ...(accs.length ? ['', 'ACCESORIOS (primer peso → último)', ...accs.map((a) => `- ${a.name}: ${fmtKg(a.first!)} → ${fmtKg(a.last!)} kg`)] : []),
     '',
     'CUERPO',
@@ -172,7 +167,7 @@ export function CycleReport() {
             <span className="rep-row__name">
               {l.name}
               <small className="muted">
-                TM {l.tm0 != null ? fmtKg(l.tm0) : '—'} → {l.tmNow != null ? fmtKg(l.tmNow) : '—'} kg
+                Último: {l.last != null ? fmtKg(Math.round(l.last)) : '—'} kg
               </small>
             </span>
             <span className="rep-row__v">
@@ -183,7 +178,7 @@ export function CycleReport() {
           </div>
         ))}
       </div>
-      <p className="hint group-hint">1RM de la calibración → mejor 1RM estimado del ciclo. Debajo, el Training Max inicial y el actual.</p>
+      <p className="hint group-hint">Primer 1RM estimado del ciclo → el mejor. Debajo, el último.</p>
 
       {accs.length > 0 && (
         <>

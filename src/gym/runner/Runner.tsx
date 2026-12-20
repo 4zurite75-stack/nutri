@@ -150,7 +150,7 @@ function SetView({ session, cfg }: { session: GymSession; cfg: ProgramConfig }) 
       title: `Cambiar ${orig.toLowerCase()}`,
       message:
         e.kind === 'main'
-          ? 'Úsalo si la máquina o la barra están ocupadas. Apunta el peso que uses: esta vez no cuenta para tu Training Max.'
+          ? 'Úsalo si la máquina o la barra están ocupadas. Apunta el peso que uses: esta vez no cuenta para la progresión de este ejercicio.'
           : 'Úsalo si la máquina está ocupada. Apunta el peso que uses: la progresión de este ejercicio sigue donde la dejaste.',
       actions: [
         ...(e.swap ? [{ label: `Volver a ${orig}`, icon: <RotateCcw size={18} />, onSelect: () => doSwap(orig) }] : []),

@@ -5,7 +5,7 @@ import { Page } from '../../ui/Page';
 import { setSetting, useSettings } from '../../state/settings';
 import { db } from '../../db/db';
 import { useGym, useGymSessions } from '../store';
-import { DAY, DAYS, MAX_MOVE, TOTAL_WEEKS, baseDate, buildSession, scheduledOn, sessionDate, sessionsOn, trainingMaxes, LIFTS, weekInfo, weekOn, withMove } from '../program';
+import { DAY, DAYS, MAX_MOVE, TOTAL_WEEKS, baseDate, buildSession, scheduledOn, sessionDate, sessionsOn, KEY_EXERCISES, weekInfo, weekOn, withMove } from '../program';
 import type { DayId, GymSession, ProgramConfig } from '../types';
 import { addDays, dayLabel, fmtDateLong, fmtKg, isoDate, isoToTs } from '../../lib/format';
 import { ProgramSetup } from './ProgramSetup';
@@ -14,6 +14,7 @@ import { weightTrend } from '../../lib/adaptive';
 import { confirm, showActions, toast } from '../../ui/uiStore';
 import { push } from '../../nav/nav';
 import { SessionDetail } from './GymHistory';
+import { latestE1RM } from '../history';
 import { CycleReport } from './CycleReport';
 
 const WEEKDAYS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
@@ -107,7 +108,8 @@ export function GymHoy() {
     }
     return null;
   })();
-  const calibrated = LIFTS.filter((l) => trainingMaxes(l.id, sessions, cfg)[0] != null).length;
+  const rms = KEY_EXERCISES.map((k) => ({ ...k, rm: latestE1RM(sessions, k.key, cfg) }));
+  const calibrated = rms.filter((k) => k.rm != null).length;
   const monday = addDays(cfg.startDate, (week - 1) * 7);
 
   return (
@@ -242,25 +244,20 @@ export function GymHoy() {
       )}
 
       <div className="section-head">
-        <h2>Training Max</h2>
-        <span className="muted">{calibrated}/6 calibrados</span>
+        <h2>1RM estimados</h2>
+        <span className="muted">
+          {calibrated}/{rms.length} con datos
+        </span>
       </div>
       <div className="tmchips">
-        {LIFTS.map((l) => {
-          const tms = trainingMaxes(l.id, sessions, cfg);
-          const w = info.wave ?? 0;
-          const tm = tms[w];
-          return (
-            <div key={l.id} className={`tmchip ${tm == null ? 'is-pending' : ''}`}>
-              <span>{l.short}</span>
-              <b>{tm == null ? 'Calibrar' : `${fmtKg(tm)} kg`}</b>
-            </div>
-          );
-        })}
+        {rms.map((k) => (
+          <div key={k.key} className={`tmchip ${k.rm == null ? 'is-pending' : ''}`}>
+            <span>{k.short}</span>
+            <b>{k.rm == null ? 'Sin datos' : `${fmtKg(Math.round(k.rm))} kg`}</b>
+          </div>
+        ))}
       </div>
-      {calibrated < 6 && (
-        <p className="hint group-hint">El Training Max (90 % de tu 1RM) sale de la serie top de calibración de la semana 1.</p>
-      )}
+      <p className="hint group-hint">Salen de lo que apuntas (peso, reps y RIR). Con ellos la app te da el peso y las reps exactas de cada serie.</p>
 
       <div className="hoy__cards">
         <StepsCard />

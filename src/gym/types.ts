@@ -127,7 +127,7 @@ export interface ProgramConfig {
   tmPct: number; // 0,9
   barWeight: number; // 20 kg
   /** 1RM manual por ejercicio principal (opcional; sustituye a la calibración). */
-  manual1RM: Partial<Record<LiftId, number>>;
+  manual1RM: Record<string, number | undefined>;
   /** Sesiones cambiadas de día: «semana-día» → fecha nueva (YYYY-MM-DD). */
   moved?: Record<string, string>;
 }

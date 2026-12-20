@@ -1,6 +1,6 @@
 import { ArrowUpRight, Equal, Target, Trophy } from 'lucide-react';
 import type { GymSession, ProgramConfig } from '../types';
-import { DAY, accessoryTarget, oneRM, trainingMaxes, weekInfo, WAVES, fmtLoad, epley, liftDef } from '../program';
+import { exDef, lastOneRM, oneRM, trainingMaxes, weekInfo, WAVES, fmtLoad, epley, liftDef } from '../program';
 import { fmtKg } from '../../lib/format';
 
 interface Row {
@@ -56,16 +56,24 @@ export function sessionResults(session: GymSession, all: GymSession[], cfg: Prog
       }
       rows.push({ name: e.name, icon: 'same', main: `${done.length} series hechas` });
     } else {
-      const def = DAY(session.dayId).exercises.find((x) => x.id === e.exId);
+      // Sobrecarga progresiva: mejor serie y 1RM estimado frente a la vez anterior.
+      const def = exDef(e.exId);
       if (!def) continue;
-      const next = accessoryTarget(def, session.week + 1, upTo);
-      const reps = done.map((s) => s.reps).join(', ');
-      if (!next) continue;
+      const before = all.filter((x) => x.id !== session.id && x.startedAt < session.startedAt);
+      const now = lastOneRM(def, [session.status === 'done' ? session : { ...session, status: 'done' as const }], cfg);
+      const prev = lastOneRM(def, before, cfg);
+      const work = done.filter((x) => x.kind !== 'warmup' && x.weight != null && x.reps != null);
+      if (!work.length) continue;
+      const best = work.reduce((a, x) => ((x.weight ?? 0) * (1 + (x.reps ?? 0) / 30) > (a.weight ?? 0) * (1 + (a.reps ?? 0) / 30) ? x : a));
+      const up = now != null && prev != null && now > prev + 0.05;
       rows.push({
         name: e.name,
-        icon: next.reason === 'sube' && info.phase !== 'descarga' ? 'up' : 'same',
-        main: `${fmtLoad(Math.max(...done.map((s) => s.weight ?? 0)), e.bodyweight)} · reps ${reps}`,
-        sub: next.reason === 'sube' ? `Próxima vez: ${fmtLoad(next.weight, e.bodyweight)} (llegaste al tope en todas)` : `Próxima vez: ${fmtLoad(next.weight, e.bodyweight)} hasta llegar a ${def.repMax} en todas`,
+        icon: info.phase === 'descarga' ? 'same' : up ? 'up' : 'same',
+        main: `${fmtLoad(best.weight, e.bodyweight)} × ${best.reps}${best.rir != null ? ` @ RIR ${best.rir}` : ''} · reps ${work.map((x) => x.reps).join(', ')}`,
+        sub:
+          now == null
+            ? undefined
+            : `1RM estimado ${fmtKg(Math.round(now * 10) / 10)} kg${prev != null ? ` (antes ${fmtKg(Math.round(prev * 10) / 10)})` : ''}${up ? ': la próxima vez, más peso o más reps' : ''}`,
       });
     }
   }

@@ -66,7 +66,7 @@ export function ProgramSetup({ suggestedWeight }: { suggestedWeight?: number }) 
           <CalendarRange size={18} /> <span><b>4 olas</b> de 10, 8, 5 y 3 repeticiones con semana de descarga. Lunes, miércoles y viernes.</span>
         </div>
         <div>
-          <TrendingUp size={18} /> <span><b>Progresión automática:</b> el Training Max sube según tus AMRAP y los accesorios según tus repeticiones.</span>
+          <TrendingUp size={18} /> <span><b>Sobrecarga progresiva automática:</b> con el peso, las reps y el RIR que apuntas, cada semana te pide un poco más.</span>
         </div>
       </div>
       <ProgramFields cfg={cfg} onChange={setCfg} />

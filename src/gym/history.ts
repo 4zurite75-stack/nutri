@@ -1,11 +1,11 @@
 import type { GymExerciseLog, GymSession, GymSet, ProgramConfig } from './types';
 import { epley, recKey, weekInfo, WAVES } from './program';
 
-const SHORT = { acumulacion: 'acumulación', intensificacion: 'intensificación', realizacion: 'AMRAP', descarga: 'descarga', calibracion: 'calibración' } as const;
+const SHORT = { acumulacion: 'acumulación', intensificacion: 'intensificación', realizacion: 'AMRAP', descarga: 'descarga', calibracion: 'calibración', progresion: 'sobrecarga progresiva' } as const;
 /** «AMRAP · ola de 10s». */
 export function phaseText(week: number) {
   const i = weekInfo(week);
-  return i.wave == null ? 'calibración' : `${SHORT[i.phase]} · ola de ${WAVES[i.wave].reps}s`;
+  return i.wave == null ? SHORT[i.phase] : `${SHORT[i.phase]} · ola de ${WAVES[i.wave].reps}s`;
 }
 
 /* ------------------------------------------------------------------ */
@@ -133,4 +133,29 @@ export function records(sessions: GymSession[], cfg: ProgramConfig, skipId?: str
       }
   }
   return best;
+}
+
+/** Mejor 1RM estimado de cada sesión para un ejercicio (por su clave), de la más antigua a la más reciente. */
+export function e1rmSeries(sessions: GymSession[], key: string, cfg: ProgramConfig): { t: number; week: number; value: number; desc: string }[] {
+  const out: { t: number; week: number; value: number; desc: string }[] = [];
+  for (const s of sessions.filter((x) => x.status === 'done').sort((a, b) => a.startedAt - b.startedAt)) {
+    let best: { value: number; desc: string } | null = null;
+    for (const e of s.exercises) {
+      if (recKey(e) !== key) continue;
+      for (const st of e.sets) {
+        const v = setE1RM(e, st, cfg);
+        if (v != null && (!best || v > best.value)) best = { value: v, desc: `${st.weight} kg × ${st.reps}`.replace('.', ',') };
+      }
+    }
+    if (best) out.push({ t: s.startedAt, week: s.week, ...best });
+  }
+  return out;
+}
+
+/** 1RM estimado más reciente de un ejercicio (o el manual, si aún no hay datos). */
+export function latestE1RM(sessions: GymSession[], key: string, cfg: ProgramConfig): number | null {
+  const ser = e1rmSeries(sessions, key, cfg);
+  if (ser.length) return ser[ser.length - 1].value;
+  const m = cfg.manual1RM?.[key];
+  return m && m > 0 ? m : null;
 }

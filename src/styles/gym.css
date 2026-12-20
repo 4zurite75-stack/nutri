@@ -567,6 +567,10 @@ html.rest-flash .runner::after {
 .ph-realizacion {
   background: #ff6b2c;
 }
+.ph-progresion {
+  background: #ff9f0a;
+  color: #2b1600 !important;
+}
 .ph-descarga {
   background: #30d158;
   color: #04210d !important;
