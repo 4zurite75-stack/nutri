@@ -15,7 +15,7 @@ export const DAYS: DayDef[] = [
     exercises: [
       ex({ id: 'd1-inclinado', name: 'Press inclinado', kind: 'main', sets: 4, repMin: 6, repMax: 8, rir: '1–2', restSec: 150, inc: 2.5, muscles: { pecho: 1, deltAnt: 0.5, triceps: 0.5 } }),
       ex({ id: 'd1-jalon', name: 'Jalón al pecho', kind: 'acc', sets: 4, repMin: 6, repMax: 8, rir: '1–2', restSec: 60, inc: 2.5, superset: 'A', muscles: { dorsal: 1, espaldaAlta: 0.5, biceps: 0.5 } }),
-      ex({ id: 'd1-pecdeck', name: 'Pec deck', kind: 'acc', sets: 3, repMin: 10, repMax: 12, rir: '0–1', restSec: 60, inc: 2.5, superset: 'A', muscles: { pecho: 1 } }),
+      ex({ id: 'd1-pressmaq', name: 'Press en máquina', kind: 'acc', sets: 3, repMin: 10, repMax: 12, rir: '1–2', restSec: 60, inc: 2.5, superset: 'A', muscles: { pecho: 1, deltAnt: 0.5, triceps: 0.5 } }),
       ex({ id: 'd1-laterales', name: 'Elevaciones laterales', kind: 'acc', sets: 3, repMin: 8, repMax: 10, rir: '0–1', restSec: 60, inc: 1, superset: 'B', muscles: { deltLat: 1 } }),
       ex({ id: 'd1-remoalto', name: 'Remo alto', kind: 'acc', sets: 3, repMin: 6, repMax: 8, rir: '1–2', restSec: 60, inc: 2.5, superset: 'B', muscles: { espaldaAlta: 1, dorsal: 0.5, deltPost: 0.5, biceps: 0.5 } }),
       ex({ id: 'd1-biceps', name: 'Curl de bíceps', kind: 'acc', sets: 3, repMin: 8, repMax: 10, rir: '0–1', restSec: 60, inc: 1, superset: 'C', muscles: { biceps: 1 } }),
@@ -45,7 +45,7 @@ export const DAYS: DayDef[] = [
     exercises: [
       ex({ id: 'd3-inclinado', name: 'Press inclinado', kind: 'main', sets: 4, repMin: 6, repMax: 8, rir: '1–2', restSec: 150, inc: 2.5, muscles: { pecho: 1, deltAnt: 0.5, triceps: 0.5 } }),
       ex({ id: 'd3-jalon', name: 'Jalón al pecho', kind: 'acc', sets: 4, repMin: 6, repMax: 8, rir: '1–2', restSec: 60, inc: 2.5, superset: 'A', muscles: { dorsal: 1, espaldaAlta: 0.5, biceps: 0.5 } }),
-      ex({ id: 'd3-aperturas', name: 'Pec deck', kind: 'acc', sets: 3, repMin: 10, repMax: 12, rir: '0–1', restSec: 60, inc: 2.5, superset: 'A', muscles: { pecho: 1 } }),
+      ex({ id: 'd3-pressmaq', name: 'Press en máquina', kind: 'acc', sets: 3, repMin: 10, repMax: 12, rir: '1–2', restSec: 60, inc: 2.5, superset: 'A', muscles: { pecho: 1, deltAnt: 0.5, triceps: 0.5 } }),
       ex({ id: 'd3-remoalto', name: 'Remo alto', kind: 'acc', sets: 3, repMin: 6, repMax: 8, rir: '1–2', restSec: 60, inc: 2.5, superset: 'B', muscles: { espaldaAlta: 1, dorsal: 0.5, deltPost: 0.5, biceps: 0.5 } }),
       ex({ id: 'd3-triceps', name: 'Extensión de tríceps', kind: 'acc', sets: 3, repMin: 8, repMax: 10, rir: '0–1', restSec: 60, inc: 2.5, superset: 'B', muscles: { triceps: 1 } }),
       ex({ id: 'd3-extcuad', name: 'Extensiones de cuádriceps', kind: 'acc', sets: 3, repMin: 6, repMax: 8, rir: '0–1', restSec: 60, inc: 2.5, superset: 'C', muscles: { cuadriceps: 1 } }),
@@ -63,8 +63,8 @@ export const ALTS: Record<string, { name: string; bw?: boolean }[]> = {
   'd3-inclinado': [{ name: 'Press inclinado con mancuernas' }, { name: 'Press inclinado en máquina' }, { name: 'Press inclinado en multipower' }],
   'd1-jalon': [{ name: 'Jalón con agarre neutro' }, { name: 'Dominadas', bw: true }, { name: 'Jalón en máquina' }],
   'd3-jalon': [{ name: 'Jalón con agarre neutro' }, { name: 'Dominadas', bw: true }, { name: 'Jalón en máquina' }],
-  'd1-pecdeck': [{ name: 'Aperturas con mancuernas' }, { name: 'Cruce de poleas' }],
-  'd3-aperturas': [{ name: 'Aperturas con mancuernas' }, { name: 'Cruce de poleas' }],
+  'd1-pressmaq': [{ name: 'Press plano con mancuernas' }, { name: 'Press banca' }, { name: 'Pec deck' }],
+  'd3-pressmaq': [{ name: 'Press plano con mancuernas' }, { name: 'Press banca' }, { name: 'Pec deck' }],
   'd1-laterales': [{ name: 'Elevaciones laterales en polea' }, { name: 'Elevaciones laterales en máquina' }],
   'd1-remoalto': [{ name: 'Remo en T' }, { name: 'Remo en máquina' }, { name: 'Remo con barra' }],
   'd3-remoalto': [{ name: 'Remo en T' }, { name: 'Remo en máquina' }, { name: 'Remo con barra' }],
@@ -86,6 +86,7 @@ export const ALTS: Record<string, { name: string; bw?: boolean }[]> = {
 const SAME_AS: Record<string, string> = {
   'd1-inclinado': 'd3-inclinado',
   'd3-jalon': 'd1-jalon',
+  'd3-pressmaq': 'd1-pressmaq',
   'd1-pecdeck': 'd3-aperturas',
   'd3-remoalto': 'd1-remoalto',
   'd1-biceps': 'd3-biceps',
